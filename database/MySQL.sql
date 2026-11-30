@@ -22,11 +22,11 @@ DROP TABLE IF EXISTS
     comuna;
 SET FOREIGN_KEY_CHECKS = 1;
 
-CREATE TABLE comuna(
+CREATE TABLE Comuna(
     id_comuna INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
-);
-CREATE TABLE usuario(
+)
+CREATE TABLE Usuario(
     id_usuario      INT AUTO_INCREMENT PRIMARY KEY,
     correo          VARCHAR(200) NOT NULL UNIQUE,
     hash_contra     CHAR(190) NOT NULL, 
@@ -36,7 +36,7 @@ CREATE TABLE usuario(
     bloqueado       DATETIME NULL,      -- 3 min
     fecha_creacion  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 )
-CREATE TABLE voluntariado(
+CREATE TABLE Voluntariado(
     id_voluntario       INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario          INT NOT NULL,
     rut                 VARCHAR(12) NOT NULL UNIQUE,
@@ -53,9 +53,8 @@ CREATE TABLE voluntariado(
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
     FOREIGN KEY (id_comuna) REFERENCES comuna(id_comuna)
 )
-CREATE TABLE organizacion(
+CREATE TABLE Organizacion(
     id_organizacion     INT AUTO_INCREMENT PRIMARY KEY,
-    id_usuario          INT NOT NULL,
     rut                 VARCHAR(12) NOT NULL UNIQUE,
     nombre              VARCHAR(100) NOT NULL,
     descripcion         TEXT NOT NULL,
@@ -68,34 +67,30 @@ CREATE TABLE organizacion(
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
     FOREIGN KEY (id_comuna) REFERENCES comuna(id_comuna)
 )
-CREATE TABLE documento_organizacion(
+CREATE TABLE Documento_organizacion(
     id_documento        INT AUTO_INCREMENT PRIMARY KEY,
     id_organizacion     INT NOT NULL,
     tipo_documento      ENUM('vigencia','celuda_representante','directorio','SII') NOT NULL,
     ruta_documento      VARCHAR(255) NOT NULL,
     FOREIGN KEY (id_organizacion) REFERENCES organizacion(id_organizacion)
-);
-
-CREATE TABLE habilidad(
+)
+CREATE TABLE Habilidad(
     id_habilidad        INT AUTO_INCREMENT PRIMARY KEY,
     nombre              VARCHAR(100) NOT NULL UNIQUE
-);
-
-CREATE TABLE voluntario_habilidad(
+)
+CREATE TABLE Voluntario_habilidad(
     id_voluntario       INT NOT NULL,
     id_habilidad        INT NOT NULL,
     PRIMARY KEY (id_voluntario, id_habilidad),
     FOREIGN KEY (id_voluntario) REFERENCES voluntario(id_voluntario),
     FOREIGN KEY (id_habilidad) REFERENCES habilidad(id_habilidad)
 )
-
 CREATE TABLE Clasificacion_emergencia(
     id_clasificacion_emergencia     INT AUTO_INCREMENT PRIMARY KEY,
     tipo                          ENUM('Transito','Incendio','Rescate','Emergencias Fisioquimicas','Picadura')
     nombre                          VARCHAR(100) NOT NULL UNIQUE
 )
-
-CREATE TABLE ficha_medica(
+CREATE TABLE Ficha_medica(
     id_ficha_medica        INT AUTO_INCREMENT PRIMARY KEY,
     id_voluntario          INT NOT NULL,
     alergias               VARCHAR(255) NOT NULL,
@@ -104,28 +99,30 @@ CREATE TABLE ficha_medica(
     grupo_sanguineo        ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') NOT NULL,
     FOREIGN KEY (id_voluntario) REFERENCES voluntario(id_voluntario)
 )
-
-CREATE TABLE tipo_cargo(
+CREATE TABLE Tipo_cargo(
     id_tipo_cargo        INT AUTO_INCREMENT PRIMARY KEY,
-    nombre               VARCHAR(100) NOT NULL UNIQUE
+    nombre               VARCHAR(100) NOT NULL UNIQUE,
+    puede_publicar       BOOLEAN NOT NULL DEFAULT FALSE,
+    puede_gestionar    BOOLEAN NOT NULL DEFAULT FALSE,
+    puede_administrar_equipo   BOOLEAN NOT NULL DEFAULT FALSE
 )
-
 CREATE TABLE Trabajador_organizacion(
     id_trabajador_organizacion     INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario                      INT NOT NULL,
     id_organizacion                 INT NOT NULL,
+    id_tipo_cargo                    INT NOT NULL,
+    rut                             VARCHAR(12) NOT NULL UNIQUE,
     nombres                         VARCHAR(100) NOT NULL,
     apellido_paterno                VARCHAR(100) NOT NULL,
     apellido_materno                VARCHAR(100) NOT NULL,
     correo                          VARCHAR(200) NOT NULL UNIQUE,
     telefono                        VARCHAR(15) NOT NULL,
-    experiencia                      VARCHAR(50) NOT NULL,
-    id_tipo_cargo                    INT NOT NULL,
+    activo                         BOOLEAN NOT NULL DEFAULT TRUE,
     FOREIGN KEY (id_organizacion) REFERENCES organizacion(id_organizacion),
     FOREIGN KEY (id_tipo_cargo) REFERENCES tipo_cargo(id_tipo_cargo)
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
 )
-
-
-CREATE TABLE emergencia(
+CREATE TABLE Emergencia(
     id_emergencia                     INT AUTO_INCREMENT PRIMARY KEY,
     id_organizacion                INT NOT NULL,
     titulo                        VARCHAR(100) NOT NULL,
@@ -138,16 +135,23 @@ CREATE TABLE emergencia(
     descripcion                   VARCHAR(500) NOT NULL,
     experiencia_requerida         INT NOT NULL,  
     id_ficha_medica            INT NOT NULL,
-    persona_acargo             VARCHAR(100) NOT NULL,
-
-
+    id_tipo_cargo                    INT NOT NULL,
+    id_tarea                         INT NOT NULL,
     id_formulario                  INT NOT NULL,
-    
     id_habilidad                    INT NOT NULL,
-    
-
-
-
     estado                          ENUM('Activa','Cerrada','') NOT NULL DEFAULT 'pendiente',
-    
+)
+CREATE TABLE Tarea(
+    id_tarea                    INT AUTO_INCREMENT PRIMARY KEY,
+    id_emergencia               INT NOT NULL,
+    titulo                        VARCHAR(100) NOT NULL,
+    descripcion                VARCHAR(500) NOT NULL,
+    cupos_requeridos            INT NOT NULL,
+    horario_inicio              DATETIME NOT NULL,
+    horario_termino             DATETIME NOT NULL,
+    requisito_obligatorio       BOOLEAN NOT NULL DEFAULT FALSE,
+    id_habilidad                INT NOT NULL,
+    instrucciones               VARCHAR(500) NOT NULL,
+    FOREIGN KEY (id_emergencia) REFERENCES emergencia(id_emergencia),
+    FOREIGN KEY (id_habilidad) REFERENCES habilidad(id_habilidad)
 )
