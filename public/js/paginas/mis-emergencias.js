@@ -1,0 +1,179 @@
+
+(function () {
+  const { api, esc, rellenar, gravedad, estadoPostulacion, fecha, fechaCorta, hora, fechaHora, aFecha, porcentaje } = VA;
+
+  const tablaPostulaciones = document.getElementById('tabla-postulaciones');
+  const tablaHistorial = document.getElementById('tabla-historial');
+
+  function filaVacia(tbody, columnas, texto) {
+    tbody.innerHTML = `<tr><td class="py-space-md px-space-md text-center text-on-surface-variant" colspan="${columnas}">${esc(texto)}</td></tr>`;
+  }
+
+  function filaPostulacion(p) {
+    const est = estadoPostulacion(p.estado);
+    let accion = '<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">—</span>';
+    if (p.estado === 'pendiente') {
+      accion = `<button class="px-3 py-1.5 rounded text-error hover:bg-error-container hover:text-on-error-container font-label-md text-label-md font-semibold transition-colors inline-flex items-center gap-1"
+                        type="button" data-cancelar="${p.id}" title="Se conectará en la siguiente etapa">
+                  <span class="material-symbols-outlined text-[16px]">cancel</span>Cancelar</button>`;
+    } else if (p.estado === 'aceptada') {
+      accion = `<a class="font-label-md text-label-md text-secondary font-semibold hover:underline" href="DetalleEmergencia.html?id=${p.id_emergencia}">Ver detalle</a>`;
+    } else if (p.estado === 'rechazada' && p.motivo_rechazo) {
+      accion = `<span class="font-label-sm text-label-sm text-on-surface-variant">${esc(p.motivo_rechazo)}</span>`;
+    }
+    return `
+      <tr class="hover:bg-surface-container-low/50 transition-colors">
+        <td class="py-space-md px-space-md">
+          <div class="flex flex-col">
+            <a class="font-label-lg text-label-lg text-primary font-bold hover:underline" href="DetalleEmergencia.html?id=${p.id_emergencia}">${esc(p.emergencia)}</a>
+            <span class="font-label-sm text-label-sm text-on-surface-variant">${esc(p.comuna)} · ${esc(p.organizacion)}</span>
+          </div>
+        </td>
+        <td class="py-space-md px-space-md">
+          <div class="flex items-center gap-1.5 text-on-surface">
+            <span class="material-symbols-outlined text-secondary text-[18px]">assignment</span>
+            <span>${esc(p.tarea)}</span>
+          </div>
+        </td>
+        <td class="py-space-md px-space-md whitespace-nowrap text-on-surface-variant">${esc(fechaHora(p.fecha_postulacion))} hrs</td>
+        <td class="py-space-md px-space-md whitespace-nowrap">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded ${est.clases} font-label-sm text-label-sm font-bold">
+            <span class="material-symbols-outlined text-[14px]">${est.icono}</span>${est.etiqueta}
+          </span>
+        </td>
+        <td class="py-space-md px-space-md text-right whitespace-nowrap">${accion}</td>
+      </tr>`;
+  }
+
+  function filaHistorial(h) {
+    return `
+      <tr class="hover:bg-surface-container-low/50 transition-colors">
+        <td class="py-space-md px-space-md whitespace-nowrap font-label-md text-label-md text-on-surface font-semibold">${esc(fecha(h.hora_ingreso))}</td>
+        <td class="py-space-md px-space-md">
+          <div class="flex flex-col">
+            <span class="font-label-md text-label-md text-primary font-bold">${esc(h.emergencia)}</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant">${esc(h.comuna)}, Región Metropolitana</span>
+          </div>
+        </td>
+        <td class="py-space-md px-space-md"><span class="text-on-surface">${esc(h.tarea)}</span></td>
+        <td class="py-space-md px-space-md text-center whitespace-nowrap font-mono text-on-surface-variant">${esc(hora(h.hora_ingreso))} hrs</td>
+        <td class="py-space-md px-space-md text-center whitespace-nowrap font-mono text-on-surface-variant">${esc(hora(h.hora_salida))} hrs</td>
+        <td class="py-space-md px-space-md text-right whitespace-nowrap">
+          <div class="inline-flex items-center gap-1.5 bg-secondary-container/40 px-2.5 py-1 rounded text-on-secondary-container font-label-md text-label-md font-bold">
+            <span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+            <span>${h.horas.toFixed(2)} hrs</span>
+          </div>
+        </td>
+      </tr>`;
+  }
+
+  function iniciarCronometro(a) {
+    const reloj = document.getElementById('live-timer');
+    const barra = document.getElementById('shift-progress');
+    const inicioTurno = aFecha(a.horario_inicio);
+    const finTurno = aFecha(a.horario_termino);
+    const ingreso = aFecha(a.hora_ingreso);
+    const totalMs = finTurno - inicioTurno;
+    const dos = (n) => String(n).padStart(2, '0');
+
+    function tic() {
+      if (!ingreso) {
+        reloj.textContent = '00:00:00';
+        return;
+      }
+      const ms = Math.max(0, Date.now() - ingreso.getTime());
+      const s = Math.floor(ms / 1000);
+      reloj.textContent = `${dos(Math.floor(s / 3600))}:${dos(Math.floor((s % 3600) / 60))}:${dos(s % 60)}`;
+      const avance = porcentaje(ms, totalMs);
+      barra.style.width = avance + '%';
+      VA.poner(document.querySelector('[data-campo="avance"]'), `${avance}% completado`);
+    }
+    tic();
+    if (ingreso) setInterval(tic, 1000);
+  }
+
+  function mostrarActiva(a) {
+    const seccion = document.getElementById('seccion-activa');
+    if (!a) {
+      seccion.classList.add('hidden');
+      document.getElementById('sin-activa').classList.remove('hidden');
+      return;
+    }
+    const g = gravedad(a.gravedad);
+    const horasTurno = (aFecha(a.horario_termino) - aFecha(a.horario_inicio)) / 3600000;
+    rellenar(seccion, {
+      activa_prioridad: `Gravedad ${g.etiqueta.toLowerCase()}`,
+      activa_tipo: `${a.organizacion} / ${a.comuna}`,
+      activa_titulo: a.emergencia,
+      activa_tarea: a.tarea,
+      activa_turno: `Turno: ${fechaCorta(a.horario_inicio)} ${hora(a.horario_inicio)} - ${fechaCorta(a.horario_termino)} ${hora(a.horario_termino)}`,
+      activa_comuna: a.comuna,
+      activa_punto: a.punto_encuentro,
+      activa_referencia: a.referencia_acceso ? 'Referencia: ' + a.referencia_acceso : '',
+      activa_encargado: a.encargado,
+      activa_telefono: a.telefono_encargado,
+      activa_organizacion: a.organizacion,
+      activa_estado: a.hora_ingreso ? 'Turno en curso' : 'Turno por comenzar',
+      hora_ingreso: a.hora_ingreso ? hora(a.hora_ingreso) + ' hrs' : 'Aún no marcas ingreso',
+      meta_turno: `Meta de turno: ${horasTurno.toFixed(2)} hrs`,
+      avance: '0% completado'
+    });
+    const tel = document.getElementById('enlace-telefono');
+    if (tel) tel.href = 'tel:' + String(a.telefono_encargado).replace(/\s/g, '');
+
+    const pasos = document.getElementById('lista-protocolo');
+    pasos.innerHTML = (a.instrucciones.length ? a.instrucciones : ['Preséntate con el encargado en el punto de encuentro.']).map((p, i) => `
+      <li class="flex items-start gap-space-sm bg-surface-container-lowest p-space-sm rounded-lg">
+        <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center shrink-0 mt-0.5 font-bold">${i + 1}</span>
+        <div class="flex flex-col"><p class="text-on-surface-variant">${esc(p)}</p></div>
+      </li>`).join('') + (a.requisitos ? `
+      <li class="flex items-start gap-space-sm bg-surface-container-lowest p-space-sm rounded-lg">
+        <span class="material-symbols-outlined text-secondary shrink-0">checklist</span>
+        <div class="flex flex-col"><span class="font-label-md text-label-md text-primary font-bold">Lleva contigo</span>
+        <p class="text-on-surface-variant">${esc(a.requisitos)}</p></div>
+      </li>` : '');
+
+    iniciarCronometro(a);
+  }
+
+  async function cargar() {
+    let datos;
+    try {
+      datos = await api('/api/voluntario/panel');
+    } catch (error) {
+      filaVacia(tablaPostulaciones, 5, error.message);
+      filaVacia(tablaHistorial, 6, error.message);
+      return;
+    }
+    const { perfil, estadisticas, activa, postulaciones, historial } = datos;
+    const enRevision = postulaciones.filter((p) => p.estado === 'pendiente').length;
+
+    rellenar(document, {
+      id_credencial: 'RUT: ' + perfil.rut,
+      nombre: `${perfil.nombres} ${perfil.apellido_paterno}`,
+      habilidades_texto: perfil.habilidades.length ? '· ' + perfil.habilidades.map((h) => h.nombre).join(' / ') : '· Sin habilidades registradas',
+      comuna: perfil.comuna,
+      horas: estadisticas.horas.toFixed(2),
+      emergencias: estadisticas.emergencias,
+      emergencias_texto: estadisticas.emergencias === 1 ? 'emergencia apoyada' : 'emergencias apoyadas',
+      ultima_emergencia: historial.length ? historial[0].emergencia : 'Aún no registras turnos',
+      postulaciones_activas: estadisticas.pendientes + (activa ? 1 : 0),
+      postulaciones_detalle: `${activa ? 1 : 0} turno aceptado · ${enRevision} en revisión`,
+      total_postulaciones: `${postulaciones.length} ${postulaciones.length === 1 ? 'registro' : 'registros'}`,
+      total_horas: estadisticas.horas.toFixed(2) + ' hrs'
+    });
+
+    mostrarActiva(activa);
+
+    if (postulaciones.length) tablaPostulaciones.innerHTML = postulaciones.map(filaPostulacion).join('');
+    else filaVacia(tablaPostulaciones, 5, 'Todavía no postulas a ninguna emergencia.');
+
+    if (historial.length) tablaHistorial.innerHTML = historial.map(filaHistorial).join('');
+    else filaVacia(tablaHistorial, 6, 'Aún no tienes turnos finalizados.');
+  }
+
+  const formSalida = document.getElementById('checkout-form');
+  if (formSalida) formSalida.addEventListener('submit', (e) => e.preventDefault());
+
+  cargar();
+})();

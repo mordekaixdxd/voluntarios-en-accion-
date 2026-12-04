@@ -246,12 +246,12 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
 <div class="md:col-span-2 flex flex-col gap-1.5">
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="user-email">Correo Electrónico Personal</label>
-<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="user-email" placeholder="ejemplo: andres.morales@gmail.com" required="" type="email" value="andres.morales@emergencias.cl"/>
+<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="user-email" placeholder="ejemplo: andres.morales@gmail.com" required="" type="email"/>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Recibirás alertas operativas y convocatorias de turno vía correo.</span>
 </div>
 <div class="flex flex-col gap-1.5">
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="user-password">Contraseña</label>
-<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="user-password" oninput="checkPasswordStrength(this.value)" required="" type="password" value="ChileSeguro2025#"/>
+<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="user-password" oninput="checkPasswordStrength(this.value)" required="" type="password"/>
 <!-- Password Security Bar -->
 <div class="flex items-center gap-1.5 mt-1">
 <div class="h-1.5 flex-1 bg-secondary rounded-full"></div>
@@ -264,7 +264,7 @@
 </div>
 <div class="flex flex-col gap-1.5">
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="user-password-confirm">Confirmar Contraseña</label>
-<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="user-password-confirm" required="" type="password" value="ChileSeguro2025#"/>
+<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="user-password-confirm" required="" type="password"/>
 <span class="font-label-sm text-label-sm text-secondary flex items-center gap-1 mt-1 font-semibold">
 <span class="material-symbols-outlined text-[15px]">check_circle</span> Las contraseñas coinciden
               </span>
@@ -290,7 +290,7 @@
 <!-- Full Name -->
 <div class="md:col-span-2 flex flex-col gap-1.5">
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="full-name">Nombres y Apellidos Completos</label>
-<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="full-name" placeholder="Según Cédula Nacional de Identidad" required="" type="text" value="Andrés Ignacio Morales Soto"/>
+<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="full-name" placeholder="Según Cédula Nacional de Identidad" required="" type="text"/>
 </div>
 <!-- RUT Validator -->
 <div class="flex flex-col gap-1.5">
@@ -301,7 +301,7 @@
                 </span>
 </div>
 <div class="relative">
-<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md tracking-wider font-semibold transition-shadow" id="rut-input" maxlength="12" oninput="formatAndValidateRUT(this)" placeholder="12345678-9" required="" type="text" value="16.482.910-K"/>
+<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md tracking-wider font-semibold transition-shadow" id="rut-input" maxlength="12" oninput="formatAndValidateRUT(this)" placeholder="12345678-9" required="" type="text"/>
 <span class="absolute right-3 top-3 text-secondary material-symbols-outlined text-[20px]">badge</span>
 </div>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Con o sin puntos y con guión. Validador Módulo 11 activado.</span>
@@ -309,13 +309,13 @@
 <!-- Serial ID -->
 <div class="flex flex-col gap-1.5">
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="doc-serial">N° de Documento (Serie Cédula)</label>
-<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md tracking-wider uppercase transition-shadow" id="doc-serial" placeholder="Ej: A123456789" required="" type="text" value="A489201948"/>
+<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md tracking-wider uppercase transition-shadow" id="doc-serial" placeholder="Ej: A123456789" required="" type="text"/>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Ubicado en el frente o reverso de la cédula vigente.</span>
 </div>
 <!-- Birthday with Strict Alert -->
 <div class="flex flex-col gap-1.5">
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="birthdate">Fecha de Nacimiento</label>
-<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="birthdate" required="" type="date" value="1992-06-14"/>
+<input class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="birthdate" required="" type="date"/>
 <!-- Age policy notice -->
 <div class="flex items-center gap-1.5 p-2 rounded-lg bg-error-container text-on-error-container font-label-sm text-label-sm mt-1">
 <span class="material-symbols-outlined text-[16px] shrink-0">error</span>
@@ -338,7 +338,7 @@
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="phone-operational">Teléfono Celular Operativo (Respuesta Inmediata)</label>
 <div class="relative flex items-center">
 <span class="absolute left-3 text-on-surface-variant font-label-md text-label-md font-semibold select-none">+56</span>
-<input class="w-full h-11 pl-12 pr-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="phone-operational" placeholder="9 1234 5678" required="" type="tel" value="9 8412 7731"/>
+<input class="w-full h-11 pl-12 pr-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="phone-operational" placeholder="9 1234 5678" required="" type="tel"/>
 </div>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Se enviarán notificaciones SMS y WhatsApp durante alertas rojas SENAPRED.</span>
 </div>
@@ -360,14 +360,7 @@
 <!-- Region Selector -->
 <div class="flex flex-col gap-1.5">
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="region-select">Región Administrativa</label>
-<select class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md font-semibold" id="region-select" onchange="updateCommunes(this.value)">
-<option selected="" value="valparaiso">Región de Valparaíso (Activa en Operativo)</option>
-<option value="metropolitana">Región Metropolitana de Santiago</option>
-<option value="ohiggins">Región del Libertador Gral. Bernardo O'Higgins</option>
-<option value="maule">Región del Maule</option>
-<option value="biobio">Región del Biobío</option>
-<option value="araucania">Región de La Araucanía</option>
-</select>
+<select class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md font-semibold" id="region-select" onchange="updateCommunes(this.value)"><option selected="" value="1">Región Metropolitana de Santiago</option></select>
 <span class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
 <span class="material-symbols-outlined text-[15px]">location_on</span> Zona con Alerta Roja Forestal activa
               </span>
@@ -375,14 +368,7 @@
 <!-- Dependent Commune Selector -->
 <div class="flex flex-col gap-1.5">
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="commune-select">Comuna de Residencia Actual</label>
-<select class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md" id="commune-select">
-<option selected="" value="vina_del_mar">Viña del Mar</option>
-<option value="valparaiso">Valparaíso</option>
-<option value="quilpue">Quilpué</option>
-<option value="villa_alemana">Villa Alemana</option>
-<option value="concon">Concón</option>
-<option value="limache">Limache</option>
-</select>
+<select class="h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md" data-catalogo="comunas" id="commune-select"><option value="">Cargando comunas...</option></select>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Para cálculo de tiempo de despliegue a Puesto de Mando (PMA).</span>
 </div>
 <!-- Vehicle Availability -->
@@ -428,62 +414,12 @@
 <label class="font-label-lg text-label-lg text-on-surface font-semibold">
               Selecciona tus Habilidades Principales (Lista Oficial de Competencias):
             </label>
-<span class="font-label-sm text-label-sm text-secondary font-medium" id="skills-count-badge">5 seleccionadas</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium" id="skills-count-badge">0 seleccionadas</span>
 </div>
 <p class="font-label-sm text-label-sm text-on-surface-variant mb-1">
               Haz clic en los chips correspondientes para asignarte tareas compatibles con tus capacidades.
             </p>
-<div class="flex flex-wrap gap-2 pt-1" id="skills-chip-group">
-<!-- Chip Active -->
-<button aria-pressed="true" class="skill-chip active px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">medical_services</span>
-<span>Primeros auxilios</span>
-</button>
-<button aria-pressed="true" class="skill-chip active px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">inventory_2</span>
-<span>Logística</span>
-</button>
-<button aria-pressed="true" class="skill-chip active px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">directions_car</span>
-<span>Conducción</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">restaurant</span>
-<span>Cocina</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">construction</span>
-<span>Construcción</span>
-</button>
-<button aria-pressed="true" class="skill-chip active px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">fitness_center</span>
-<span>Esfuerzo físico</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">psychology</span>
-<span>Apoyo psicológico</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">groups</span>
-<span>Atención de público</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">pets</span>
-<span>Cuidado de animales</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">child_care</span>
-<span>Cuidado de niños</span>
-</button>
-<button aria-pressed="true" class="skill-chip active px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">cell_tower</span>
-<span>Comunicaciones</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5" onclick="toggleChip(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">more_horiz</span>
-<span>Otro</span>
-</button>
-</div>
+<div class="flex flex-wrap gap-2 pt-1" data-catalogo="habilidades" id="skills-chip-group"></div>
 </div>
 <!-- Days Availability -->
 <div class="flex flex-col gap-space-xs mt-space-sm">
@@ -577,7 +513,7 @@
 <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
 <div class="flex flex-col gap-1">
 <label class="font-label-md text-label-md text-on-surface font-semibold" for="contact-name">Nombre Completo</label>
-<input class="h-10 px-space-md rounded-lg bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md" id="contact-name" placeholder="Familiar o tutor" required="" type="text" value="Carmen Gloria Soto Díaz"/>
+<input class="h-10 px-space-md rounded-lg bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md" id="contact-name" placeholder="Familiar o tutor" required="" type="text"/>
 </div>
 <div class="flex flex-col gap-1">
 <label class="font-label-md text-label-md text-on-surface font-semibold" for="contact-relationship">Parentesco</label>
@@ -592,7 +528,7 @@
 </div>
 <div class="flex flex-col gap-1">
 <label class="font-label-md text-label-md text-on-surface font-semibold" for="contact-phone">Teléfono de Urgencias</label>
-<input class="h-10 px-space-md rounded-lg bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md" id="contact-phone" placeholder="+56 9..." required="" type="tel" value="+56 9 9342 1190"/>
+<input class="h-10 px-space-md rounded-lg bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md" id="contact-phone" placeholder="+56 9..." required="" type="tel"/>
 </div>
 </div>
 </div>
@@ -796,5 +732,7 @@
       }, 1000);
     }
   </script>
-</div></main><footer class="w-full bg-surface-container-low mt-space-xl border-t border-outline-variant/30"><div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-3 gap-space-xl pb-space-lg"><div class="flex flex-col gap-space-xs"><span class="font-headline-sm text-headline-sm text-primary">Red Nacional Cívica</span><p class="font-body-md text-body-md text-on-surface-variant">Plataforma institucional de movilización y despliegue rápido de voluntarios capacitados ante catástrofes e incidentes críticos en la República de Chile.</p><div class="flex items-center gap-space-xs mt-space-xs"><span class="material-symbols-outlined text-secondary text-[20px]">verified</span><span class="font-label-sm text-label-sm text-on-surface-variant">Marco Legal: Ley N° 20.564 (Sistema Nacional de Bomberos y Protección Civil)</span></div></div><div class="flex flex-col gap-space-xs"><span class="font-title-md text-title-md text-on-surface font-bold">Central de Emergencias y Enlace</span><div class="flex flex-col gap-1 text-on-surface-variant font-body-md text-body-md"><span>SAMU Urgencias Médicas: <strong>131</strong></span><span>Cuerpo de Bomberos de Chile: <strong>132</strong></span><span>Carabineros de Chile: <strong>133</strong></span><span>Mesa Técnica Nacional: <strong>+56 2 2718 0000</strong></span></div></div><div class="flex flex-col gap-space-xs"><span class="font-title-md text-title-md text-on-surface font-bold">Estándares Cívicos</span><div class="flex items-center gap-space-sm p-space-sm rounded-xl bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-primary text-[28px]">accessibility_new</span><div class="flex flex-col"><span class="font-label-lg text-label-lg text-on-surface">WCAG 2.1 Nivel AA</span><span class="font-label-sm text-label-sm text-on-surface-variant">Accesibilidad digital garantizada para ciudadanos</span></div></div><span class="font-label-sm text-label-sm text-on-surface-variant mt-space-xs">Operación coordinada con organismos de primera respuesta territoriales.</span></div></div><div class="pt-space-md border-t border-outline-variant/20 flex flex-col sm:flex-row justify-between items-center gap-space-sm font-label-md text-label-md text-on-surface-variant"><span>© 2025 República de Chile • Voluntariado Emergencias Chile. Todos los derechos reservados.</span><div class="flex items-center gap-space-md"><span class="hover:underline cursor-pointer">Privacidad y Tratamiento de Datos</span><span class="hover:underline cursor-pointer">Términos de Movilización</span><span class="hover:underline cursor-pointer">Protocolos SENAPRED</span></div></div></div></footer><script src="js/navegacion.js"></script>
+</div></main><footer class="w-full bg-surface-container-low mt-space-xl border-t border-outline-variant/30"><div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-3 gap-space-xl pb-space-lg"><div class="flex flex-col gap-space-xs"><span class="font-headline-sm text-headline-sm text-primary">Red Nacional Cívica</span><p class="font-body-md text-body-md text-on-surface-variant">Plataforma institucional de movilización y despliegue rápido de voluntarios capacitados ante catástrofes e incidentes críticos en la República de Chile.</p><div class="flex items-center gap-space-xs mt-space-xs"><span class="material-symbols-outlined text-secondary text-[20px]">verified</span><span class="font-label-sm text-label-sm text-on-surface-variant">Marco Legal: Ley N° 20.564 (Sistema Nacional de Bomberos y Protección Civil)</span></div></div><div class="flex flex-col gap-space-xs"><span class="font-title-md text-title-md text-on-surface font-bold">Central de Emergencias y Enlace</span><div class="flex flex-col gap-1 text-on-surface-variant font-body-md text-body-md"><span>SAMU Urgencias Médicas: <strong>131</strong></span><span>Cuerpo de Bomberos de Chile: <strong>132</strong></span><span>Carabineros de Chile: <strong>133</strong></span><span>Mesa Técnica Nacional: <strong>+56 2 2718 0000</strong></span></div></div><div class="flex flex-col gap-space-xs"><span class="font-title-md text-title-md text-on-surface font-bold">Estándares Cívicos</span><div class="flex items-center gap-space-sm p-space-sm rounded-xl bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-primary text-[28px]">accessibility_new</span><div class="flex flex-col"><span class="font-label-lg text-label-lg text-on-surface">WCAG 2.1 Nivel AA</span><span class="font-label-sm text-label-sm text-on-surface-variant">Accesibilidad digital garantizada para ciudadanos</span></div></div><span class="font-label-sm text-label-sm text-on-surface-variant mt-space-xs">Operación coordinada con organismos de primera respuesta territoriales.</span></div></div><div class="pt-space-md border-t border-outline-variant/20 flex flex-col sm:flex-row justify-between items-center gap-space-sm font-label-md text-label-md text-on-surface-variant"><span>© 2025 República de Chile • Voluntariado Emergencias Chile. Todos los derechos reservados.</span><div class="flex items-center gap-space-md"><span class="hover:underline cursor-pointer">Privacidad y Tratamiento de Datos</span><span class="hover:underline cursor-pointer">Términos de Movilización</span><span class="hover:underline cursor-pointer">Protocolos SENAPRED</span></div></div></div></footer><script src="js/api.js"></script>
+<script src="js/paginas/formularios.js"></script>
+<script src="js/navegacion.js"></script>
 </body></html>

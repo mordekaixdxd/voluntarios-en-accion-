@@ -76,7 +76,7 @@
 <label class="font-label-lg text-label-lg text-on-surface flex items-center gap-1" for="tituloConvocatoria">
               Título descriptivo de la convocatoria <span class="text-error">*</span>
 </label>
-<input class="w-full h-11 px-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none focus:bg-surface-container-lowest" id="tituloConvocatoria" placeholder="Ej: Apoyo y Remoción de Escombros por Incendio Forestal en Cerro Cordillera" required="" type="text" value="Apoyo a damnificados y despeje por Incendio Forestal en Cerro Cordillera"/>
+<input class="w-full h-11 px-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none focus:bg-surface-container-lowest" id="tituloConvocatoria" placeholder="Ej: Apoyo y Remoción de Escombros por Incendio Forestal en Cerro Cordillera" required="" type="text"/>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Sea preciso indicando el tipo de evento y la localidad o cerro afectado.</span>
 </div>
 <!-- Tipo de Emergencia -->
@@ -85,15 +85,7 @@
               Tipo de Emergencia <span class="text-error">*</span>
 </label>
 <div class="relative">
-<select class="w-full h-11 px-space-md pr-10 bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm appearance-none focus:outline-none" id="tipoEmergencia" required="">
-<option selected="" value="incendio_forestal">Incendio Forestal / Interfaz</option>
-<option value="incendio_urbano">Incendio Estructural Urbano</option>
-<option value="inundacion">Inundación o Aluvión</option>
-<option value="terremoto">Sismo Mayor o Terremoto</option>
-<option value="temporal">Temporal de Viento y Lluvias</option>
-<option value="sequia">Sequía y Distribución Hídrica</option>
-<option value="otro">Otro socorro cívico</option>
-</select>
+<select class="w-full h-11 px-space-md pr-10 bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm appearance-none focus:outline-none" data-catalogo="clasificaciones" id="tipoEmergencia" required=""><option value="">Cargando...</option></select>
 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
 </div>
 </div>
@@ -104,17 +96,17 @@
 </label>
 <div aria-label="Nivel de Criticidad" class="grid grid-cols-3 gap-space-xs h-11" role="radiogroup">
 <label class="flex items-center justify-center gap-1.5 px-2 rounded-lg cursor-pointer transition-all bg-error text-on-error shadow-sm font-label-md text-label-md">
-<input checked="" class="sr-only" name="urgencia" type="radio" value="roja"/>
+<input checked="" class="sr-only" name="urgencia" type="radio" value="alta"/>
 <span class="material-symbols-outlined text-[18px]">e911_emergency</span>
 <span>Urgente / Roja</span>
 </label>
 <label class="flex items-center justify-center gap-1.5 px-2 rounded-lg cursor-pointer transition-all bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md">
-<input class="sr-only" name="urgencia" type="radio" value="naranja"/>
+<input class="sr-only" name="urgencia" type="radio" value="media"/>
 <span class="material-symbols-outlined text-[18px]">warning</span>
 <span>Alta / Naranja</span>
 </label>
 <label class="flex items-center justify-center gap-1.5 px-2 rounded-lg cursor-pointer transition-all bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md">
-<input class="sr-only" name="urgencia" type="radio" value="amarilla"/>
+<input class="sr-only" name="urgencia" type="radio" value="baja"/>
 <span class="material-symbols-outlined text-[18px]">info</span>
 <span>Media / Amarilla</span>
 </label>
@@ -126,13 +118,7 @@
               Región Administrativa <span class="text-error">*</span>
 </label>
 <div class="relative">
-<select class="w-full h-11 px-space-md pr-10 bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm appearance-none focus:outline-none" id="selectRegion" required="">
-<option selected="" value="valparaiso">Región de Valparaíso (V)</option>
-<option value="metropolitana">Región Metropolitana de Santiago</option>
-<option value="biobio">Región del Biobío (VIII)</option>
-<option value="maule">Región del Maule (VII)</option>
-<option value="araucania">Región de La Araucanía (IX)</option>
-</select>
+<select class="w-full h-11 px-space-md pr-10 bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm appearance-none focus:outline-none" id="selectRegion" required=""><option selected="" value="1">Región Metropolitana de Santiago</option></select>
 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">map</span>
 </div>
 </div>
@@ -141,13 +127,7 @@
               Comuna Focal <span class="text-error">*</span>
 </label>
 <div class="relative">
-<select class="w-full h-11 px-space-md pr-10 bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm appearance-none focus:outline-none" id="selectComuna" required="">
-<option selected="" value="valparaiso">Valparaíso</option>
-<option value="vina_del_mar">Viña del Mar</option>
-<option value="quilpue">Quilpué</option>
-<option value="villa_alemana">Villa Alemana</option>
-<option value="concon">Concón</option>
-</select>
+<select class="w-full h-11 px-space-md pr-10 bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm appearance-none focus:outline-none" data-catalogo="comunas" id="selectComuna" required=""><option value="">Cargando comunas...</option></select>
 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">location_on</span>
 </div>
 </div>
@@ -160,7 +140,7 @@
                 Georreferencia confirmada
               </span>
 </label>
-<input class="w-full h-11 px-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none" id="direccionMando" placeholder="Ej: Escuela D-250 Grecia, Av. Alemania altura #4300, Cerro Cordillera (Cancha techada)" required="" type="text" value="Escuela Básica Grecia, Av. Alemania altura 4280, Cerro Cordillera (Acceso cancha)"/>
+<input class="w-full h-11 px-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none" id="direccionMando" placeholder="Ej: Escuela D-250 Grecia, Av. Alemania altura #4300, Cerro Cordillera (Cancha techada)" required="" type="text"/>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Punto seguro de recepción, registro presencial y entrega de implementos EPP.</span>
 </div>
 <!-- Fechas Operativas -->
@@ -168,14 +148,14 @@
 <label class="font-label-lg text-label-lg text-on-surface" for="fechaInicio">
               Fecha y Hora de Inicio Operativo <span class="text-error">*</span>
 </label>
-<input class="w-full h-11 px-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none" id="fechaInicio" required="" type="datetime-local" value="2025-03-15T08:00"/>
+<input class="w-full h-11 px-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none" id="fechaInicio" required="" type="datetime-local"/>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Horario continental chileno (CLST / UTC-3).</span>
 </div>
 <div class="md:col-span-6 flex flex-col gap-space-xs">
 <label class="font-label-lg text-label-lg text-on-surface" for="fechaTermino">
               Fecha y Hora Estimada de Cierre Táctico <span class="text-error">*</span>
 </label>
-<input class="w-full h-11 px-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none" id="fechaTermino" required="" type="datetime-local" value="2025-03-15T18:00"/>
+<input class="w-full h-11 px-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none" id="fechaTermino" required="" type="datetime-local"/>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Permite calcular rotaciones de turnos seguras.</span>
 </div>
 <!-- Descripción y Conteo de Caracteres -->
@@ -186,7 +166,7 @@
 </label>
 <span class="font-label-sm text-label-sm text-on-surface-variant" id="charCounter">284 / 1.000 caracteres</span>
 </div>
-<textarea class="w-full p-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none leading-relaxed" id="descripcionEmergencia" maxlength="1000" placeholder="Describa el panorama de la catástrofe, accesibilidad vehicular, estado de servicios básicos y áreas de riesgo vigentes..." required="" rows="4">Afectación de 45 viviendas unifamiliares en la ladera sur de Cerro Cordillera tras reactivación de foco forestal. Alerta Roja comunal activa. Se requiere despliegue coordinado para soporte en primeros auxilios a adultos mayores y despeje de vías principales para permitir el tránsito expedito de vehículos de Bomberos.</textarea>
+<textarea class="w-full p-space-md bg-surface-container-lowest rounded-lg font-body-md text-on-surface shadow-sm focus:outline-none leading-relaxed" id="descripcionEmergencia" maxlength="1000" placeholder="Describa el panorama de la catástrofe, accesibilidad vehicular, estado de servicios básicos y áreas de riesgo vigentes..." required="" rows="4"></textarea>
 </div>
 </div>
 </section>
@@ -281,26 +261,21 @@
 <div class="md:col-span-12 p-space-md bg-surface-container-low rounded-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-md">
 <div class="flex items-center gap-space-md">
 <div class="w-14 h-14 rounded-full overflow-hidden shadow-sm flex-shrink-0 bg-primary-container">
-<img class="w-full h-full object-cover" data-alt="Retrato profesional de Daniela Morales, mujer chilena brigadista de 35 años vestida con chaquetilla táctica de rescate color azul marino institucional y radio comunicador al hombro en un entorno de terreno seguro." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCM3U9cYacGLVSzAR2d0rbqEoLX0X4-3NHRGNehaQs0LcM1PmttKI4uI7JjUVw4gbg7IGyYe8uJL0z72JSnhJwgflGv1tuu-1Ke1nStCA02zChrR4F1VczY_4WkzrThbkQ5sPyrgPglkO7a5aPuTSBOQSIfabRermMgv59Yjn041VC03CnPEJd-Ds4jTac7VKv3Yi3KXA_ixI8taBDyvDdnQHK3nP-242-PZkyQXJz8NnxEwC4-S0M3w"/>
+<div class="w-full h-full flex items-center justify-center text-on-primary font-bold" data-campo="iniciales_encargado">—</div>
 </div>
 <div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Jefatura de Operaciones en Terreno</span>
-<span class="font-headline-sm text-headline-sm text-primary">Daniela Morales González</span>
-<span class="font-body-md text-body-md text-on-surface-variant">Coordinadora Acreditada Región de Valparaíso — Fundación Desafío</span>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Encargado/a en terreno</span>
+<span class="font-headline-sm text-headline-sm text-primary" data-campo="encargado">Daniela Morales González</span>
+<span class="font-body-md text-body-md text-on-surface-variant" data-campo="cargo_encargado">Coordinadora Acreditada Región de Valparaíso — Fundación Desafío</span>
 </div>
 </div>
 <div class="flex flex-wrap items-center gap-space-md w-full lg:w-auto">
 <div class="flex items-center gap-2 bg-surface-container-lowest px-3 py-2 rounded-lg shadow-sm">
 <span class="material-symbols-outlined text-[20px] text-primary">phone_in_talk</span>
-<span class="font-label-md text-label-md text-on-surface font-bold">+56 9 8412 9904</span>
+<span class="font-label-md text-label-md text-on-surface font-bold" data-campo="telefono_encargado">+56 9 8412 9904</span>
 </div>
-<div class="flex items-center gap-2 bg-surface-container-lowest px-3 py-2 rounded-lg shadow-sm">
-<span class="material-symbols-outlined text-[20px] text-secondary">podcasts</span>
-<span class="font-label-md text-label-md text-on-surface font-bold">VHF: 147.505 MHz (Canal 4)</span>
-</div>
-<button class="px-3 py-2 rounded-lg bg-surface-container-highest hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-colors" type="button">
-                Cambiar Encargado
-              </button>
+
+<select class="px-3 py-2 rounded-lg bg-surface-container-highest text-on-surface font-label-md text-label-md" id="selectEncargado" name="id_encargado"><option value="">Cargando equipo...</option></select>
 </div>
 </div>
 </div>
@@ -674,5 +649,7 @@
       }
     });
   }
-</script></main><footer class="w-full bg-surface-container-low mt-space-xl shadow-[0_-1px_6px_rgba(0,0,0,0.03)]"><div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-space-lg flex flex-col gap-space-lg"><div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg items-start"><div class="flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary">shield</span><span class="font-headline-sm text-headline-sm text-primary">Red Nacional Cívica</span></div><p class="font-body-md text-body-md text-on-surface-variant">Coordinación comunitaria y canalización ciudadana ante catástrofes naturales y eventos de socorro en territorio chileno.</p></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Líneas Directas de Emergencia</span><ul class="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface"><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Ambulancia (SAMU)</span><a class="font-headline-sm text-headline-sm text-error font-bold hover:underline" href="tel:131">131</a></li><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Bomberos de Chile</span><a class="font-headline-sm text-headline-sm text-error font-bold hover:underline" href="tel:132">132</a></li><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Carabineros de Chile</span><a class="font-headline-sm text-headline-sm text-primary font-bold hover:underline" href="tel:133">133</a></li></ul></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Sello Académico Institucional</span><div class="bg-surface-container-lowest p-space-sm rounded flex flex-col gap-space-xs"><span class="font-label-md text-label-md text-on-surface font-semibold">Iniciativa de Extensión Universitaria</span><p class="font-body-md text-body-md text-on-surface-variant">Proyecto interdisciplinario para la gestión táctica de desastres, interoperabilidad comunitaria y fortalecimiento del voluntariado local en Chile.</p></div></div></div><div class="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant"><p>© 2025 Plataforma Cívica de Emergencias Chile. Licencia de Cooperación Abierta.</p><div class="flex gap-space-md"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>Protocolo de Campo Seguro</span><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">public</span>Acceso Universal WCAG 2.1 AA</span></div></div></div></footer><script src="js/navegacion.js"></script>
+</script></main><footer class="w-full bg-surface-container-low mt-space-xl shadow-[0_-1px_6px_rgba(0,0,0,0.03)]"><div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-space-lg flex flex-col gap-space-lg"><div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg items-start"><div class="flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary">shield</span><span class="font-headline-sm text-headline-sm text-primary">Red Nacional Cívica</span></div><p class="font-body-md text-body-md text-on-surface-variant">Coordinación comunitaria y canalización ciudadana ante catástrofes naturales y eventos de socorro en territorio chileno.</p></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Líneas Directas de Emergencia</span><ul class="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface"><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Ambulancia (SAMU)</span><a class="font-headline-sm text-headline-sm text-error font-bold hover:underline" href="tel:131">131</a></li><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Bomberos de Chile</span><a class="font-headline-sm text-headline-sm text-error font-bold hover:underline" href="tel:132">132</a></li><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Carabineros de Chile</span><a class="font-headline-sm text-headline-sm text-primary font-bold hover:underline" href="tel:133">133</a></li></ul></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Sello Académico Institucional</span><div class="bg-surface-container-lowest p-space-sm rounded flex flex-col gap-space-xs"><span class="font-label-md text-label-md text-on-surface font-semibold">Iniciativa de Extensión Universitaria</span><p class="font-body-md text-body-md text-on-surface-variant">Proyecto interdisciplinario para la gestión táctica de desastres, interoperabilidad comunitaria y fortalecimiento del voluntariado local en Chile.</p></div></div></div><div class="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant"><p>© 2025 Plataforma Cívica de Emergencias Chile. Licencia de Cooperación Abierta.</p><div class="flex gap-space-md"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>Protocolo de Campo Seguro</span><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">public</span>Acceso Universal WCAG 2.1 AA</span></div></div></div></footer><script src="js/api.js"></script>
+<script src="js/paginas/formularios.js"></script>
+<script src="js/navegacion.js"></script>
 </body></html>

@@ -100,10 +100,10 @@
 <span class="material-symbols-outlined text-[18px] text-secondary">person</span>
                 Voluntario Civil
               </span>
-<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">Valparaíso</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">Maipú</span>
 </div>
 <span class="font-label-md text-label-md text-on-surface mt-1 truncate">camila.valenzuela@correo.cl</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Clave: 12345678 (Salud y Triage)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Clave: 12345678 (Primeros auxilios)</span>
 </button>
 <!-- Botón Demo Organización -->
 <button class="flex flex-col text-left p-space-sm rounded-lg bg-surface-container-lowest hover:bg-surface-container transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" id="demo-organizacion-btn" type="button">
@@ -112,10 +112,10 @@
 <span class="material-symbols-outlined text-[18px] text-secondary">domain</span>
                 Organización Cívica
               </span>
-<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">ONG</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">Fundación</span>
 </div>
-<span class="font-label-md text-label-md text-on-surface mt-1 truncate">contacto@desafiochilevalpo.org</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Clave: 12345678 (Desafío Valpo)</span>
+<span class="font-label-md text-label-md text-on-surface mt-1 truncate">contacto@ayudamaipo.cl</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Clave: 12345678 (Jefa, Fundación Ayuda Maipo)</span>
 </button>
 </div>
 </div>
@@ -252,7 +252,7 @@
 <div class="pt-space-xs mt-space-xs flex items-center gap-space-xs text-on-surface-variant">
 <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">shield</span>
 <span class="font-label-sm text-label-sm leading-snug">
-            Datos protegidos. Este prototipo almacena información localmente en tu navegador mediante LocalStorage para fines de demostración académica.
+            Datos protegidos. La contraseña se guarda cifrada (bcrypt) y la sesión vive en el servidor.
           </span>
 </div>
 </div>
@@ -295,7 +295,7 @@
       // Autocompletado demo Organización
       if (demoOrganizacionBtn && emailInput && passwordInput) {
         demoOrganizacionBtn.addEventListener('click', () => {
-          emailInput.value = 'contacto@desafiochilevalpo.org';
+          emailInput.value = 'contacto@ayudamaipo.cl';
           passwordInput.value = '12345678';
           clearErrors();
           showNotification('Credenciales de Organización cargadas. Haz clic en "Ingresar".');
@@ -337,39 +337,42 @@
 
           if (!valid) return;
 
-          // Simulación de detección automática de rol
-          const isOrg = email.includes('org') || email.includes('desafio') || email.includes('fundacion');
-          const targetRole = isOrg ? 'Organización Institucional' : 'Brigadista Voluntario';
-          const redirectPage = isOrg ? 'PanelOrganizacion.html' : 'ExplorarEmergencia.html';
-
-          // Guardar sesión demostrativa en LocalStorage
-          try {
-            const sessionData = {
-              email: email,
-              rol: isOrg ? 'organizacion' : 'voluntario',
-              loginTimestamp: new Date().toISOString(),
-              userName: isOrg ? 'Fundación Desafío Valparaíso' : 'Camila Valenzuela',
-              region: 'Valparaíso'
-            };
-            localStorage.setItem('emergencias_chile_session', JSON.stringify(sessionData));
-          } catch (err) {
-            console.warn('LocalStorage no disponible:', err);
-          }
-
-          showNotification(`Perfil detectado: ${targetRole}. Redirigiendo a ${redirectPage}...`);
-
+          // Inicio de sesión REAL: se envían los datos a la API (Node.js + MySQL)
           const submitBtn = document.getElementById('submit-button');
+          const textoOriginal = submitBtn ? submitBtn.innerHTML : '';
           if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.innerHTML = `
               <span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span>
-              <span>Accediendo a la red...</span>
+              <span>Verificando...</span>
             `;
           }
 
-          setTimeout(() => {
-            window.location.href = redirectPage;
-          }, 1000);
+          fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ correo: email, contrasena: password })
+          })
+            .then(async (respuesta) => {
+              const datos = await respuesta.json();
+              if (!respuesta.ok) throw new Error(datos.error || 'No se pudo iniciar sesión');
+              return datos;
+            })
+            .then((datos) => {
+              // Solo para mostrar el menú correcto; los permisos reales los valida la API
+              try {
+                localStorage.setItem('emergencias_chile_session', JSON.stringify({ rol: datos.rol, userName: datos.nombre }));
+              } catch (err) {}
+              showNotification('Bienvenido/a, ' + datos.nombre + '. Redirigiendo...');
+              window.location.href = datos.redireccion;
+            })
+            .catch((error) => {
+              showNotification(error.message);
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = textoOriginal;
+              }
+            });
         });
       }
     })();

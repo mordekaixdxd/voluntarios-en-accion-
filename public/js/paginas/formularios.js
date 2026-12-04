@@ -1,0 +1,68 @@
+
+(function () {
+  const { api, esc, rellenar, iconoHabilidad } = VA;
+
+  function llenarSelect(select, lista, textoVacio) {
+    select.innerHTML = '';
+    select.add(new Option(textoVacio, ''));
+    lista.forEach((x) => select.add(new Option(x.nombre, x.id)));
+  }
+
+  async function catalogos() {
+    let c;
+    try {
+      c = await api('/api/catalogos');
+    } catch (error) {
+      document.querySelectorAll('[data-catalogo] option').forEach((o) => { o.textContent = 'Error: ' + error.message; });
+      return;
+    }
+
+    document.querySelectorAll('[data-catalogo="comunas"]').forEach((s) => llenarSelect(s, c.comunas, 'Selecciona tu comuna'));
+    document.querySelectorAll('[data-catalogo="clasificaciones"]').forEach((s) => llenarSelect(s, c.clasificaciones, 'Selecciona el tipo de emergencia'));
+
+    const chips = document.querySelector('[data-catalogo="habilidades"]');
+    if (chips) {
+      chips.innerHTML = c.habilidades.map((h) => `
+        <button aria-pressed="false" type="button" onclick="toggleChip(this)" data-id-habilidad="${h.id}" title="${esc(h.descripcion)}"
+                class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]">${iconoHabilidad(h.nombre)}</span>
+          <span>${esc(h.nombre)}${h.requiere_certificacion ? ' *' : ''}</span>
+        </button>`).join('');
+    }
+  }
+
+  async function equipo() {
+    const select = document.getElementById('selectEncargado');
+    if (!select) return;
+    let datos;
+    try {
+      datos = await api('/api/organizacion/equipo');
+    } catch (error) {
+      select.innerHTML = `<option value="">${esc(error.message)}</option>`;
+      return;
+    }
+    select.innerHTML = datos.equipo.map((p) => `<option value="${p.id}">${esc(p.nombre)} (${esc(p.cargo)})</option>`).join('');
+    select.value = String(datos.yo); 
+
+    const mostrar = () => {
+      const p = datos.equipo.find((x) => String(x.id) === select.value);
+      if (!p) return;
+      rellenar(document, {
+        encargado: p.nombre,
+        cargo_encargado: `${p.cargo} · ${p.correo}`,
+        telefono_encargado: p.telefono,
+        iniciales_encargado: p.nombre.split(' ').slice(0, 2).map((x) => x[0]).join('').toUpperCase()
+      });
+    };
+    select.addEventListener('change', mostrar);
+    mostrar();
+  }
+
+  ['registro-voluntario-form', 'registroOrgForm', 'emergencyPublishForm'].forEach((id) => {
+    const form = document.getElementById(id);
+    if (form) form.addEventListener('submit', (e) => e.preventDefault());
+  });
+
+  catalogos();
+  equipo();
+})();

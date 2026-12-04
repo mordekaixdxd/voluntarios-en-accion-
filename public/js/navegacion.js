@@ -2,7 +2,6 @@
 (function () {
   var CLAVE_SESION = 'emergencias_chile_session';
 
-  // data-path del menú -> página real
   var RUTAS = {
     'explorar-emergencias': 'ExplorarEmergencia.html',
     'mis-emergencias': 'EmergenciasVoluntariado.html',
@@ -13,14 +12,12 @@
     'acceso-coordinacion': 'InicioSesion.html'
   };
 
-  // Opciones del menú interno que dependen del rol
   var MENU_INTERNO = ['explorar-emergencias', 'mis-emergencias', 'panel-organizacion', 'publicar-emergencia'];
   var MENU_POR_ROL = {
     voluntario: ['explorar-emergencias', 'mis-emergencias'],
     organizacion: ['explorar-emergencias', 'panel-organizacion', 'publicar-emergencia']
   };
 
-  // A qué opción del menú pertenece cada página (para marcarla activa)
   var SECCION_DE_PAGINA = {
     'ExplorarEmergencia.html': 'explorar-emergencias',
     'DetalleEmergencia.html': 'explorar-emergencias',
@@ -77,7 +74,6 @@
     });
   });
 
-  // Avatar del encabezado -> perfil, nombre de la sesión y botón de salir
   var avatar = document.querySelector('header img[alt="Profile"]');
   if (avatar && sesion) {
     var bloque = avatar.parentElement;
@@ -96,7 +92,9 @@
     salir.addEventListener('click', function (e) {
       e.stopPropagation();
       try { localStorage.removeItem(CLAVE_SESION); } catch (err) {}
-      location.href = 'InicioSesion.html';
+      fetch('/api/logout', { method: 'POST' })
+        .catch(function () {})
+        .then(function () { location.href = 'InicioSesion.html'; });
     });
     bloque.parentElement.appendChild(salir);
   }

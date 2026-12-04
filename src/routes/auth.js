@@ -1,0 +1,140 @@
+// Rutas de autenticación: inicio de sesión, cierre y sesión actual.
+// Pueden entrar: voluntarios, cada persona del equipo de una organización
+// (jefe, coordinadores y trabajadores, cada uno con su cuenta) y el administrador.
+const express = require('express');
+const bcrypt = require('bcrypt');
+const { body, validationResult } = require('express-validator');
+const { pool } = require('../db/mysql');
+const { registrarEvento } = require('../utils/auditoria');
+
+const router = express.Router();
+
+const MAX_INTENTOS = 5;
+const MINUTOS_BLOQUEO = 15;
+
+// A qué página va cada rol después de entrar
+const PAGINA_INICIO = {
+  voluntario: 'ExplorarEmergencia.html',
+  organizacion: 'PanelOrganizacion.html',
+  admin: 'ExplorarEmergencia.html' // cambiar cuando exista la página de verificación
+};
+
+// POST /api/login  { correo, contrasena }
+router.post(
+  '/login',
+  // Validación de datos
+  body('correo').trim().toLowerCase().isEmail(),
+  body('contrasena').isString().isLength({ min: 1, max: 100 }),
+  async (req, res) => {
+    if (!validationResult(req).isEmpty()) {
+      return res.status(400).json({ error: 'Correo o contraseña con formato inválido' });
+    }
+    const { correo, contrasena } = req.body;
+
+    try {
+      // Consulta parametrizada: el "?" evita la inyección SQL.
+      // Se une con voluntariado y con trabajador_organizacion para saber quién es la persona.
+      const [filas] = await pool.query(
+        `SELECT u.id_usuario, u.hash_contra, u.rol, u.activo, u.intentos_fail,
+                (u.bloqueado IS NOT NULL AND u.bloqueado > NOW()) AS esta_bloqueado,
+                v.id_voluntario,
+                CONCAT(v.nombres, ' ', v.apellido_paterno) AS nombre_voluntario,
+                t.id_trabajador_organizacion, t.id_organizacion, t.activo AS trabajador_activo,
+                CONCAT(t.nombres, ' ', t.apellido_paterno) AS nombre_trabajador,
+                c.nombre AS cargo, c.puede_publicar, c.puede_gestionar, c.puede_administrar_equipo,
+                o.nombre AS organizacion
+           FROM usuario u
+           LEFT JOIN voluntariado v            ON v.id_usuario = u.id_usuario
+           LEFT JOIN trabajador_organizacion t ON t.id_usuario = u.id_usuario
+           LEFT JOIN tipo_cargo c              ON c.id_tipo_cargo = t.id_tipo_cargo
+           LEFT JOIN organizacion o            ON o.id_organizacion = t.id_organizacion
+          WHERE u.correo = ?`,
+        [correo]
+      );
+      const usuario = filas[0];
+
+      // Mensaje genérico: no revela si el correo existe (caso de prueba CP-11)
+      const errorGenerico = () => res.status(401).json({ error: 'Correo o contraseña incorrectos' });
+
+      if (!usuario || !usuario.activo) return errorGenerico();
+      if (usuario.rol === 'organizacion' && (!usuario.id_trabajador_organizacion || !usuario.trabajador_activo)) {
+        return errorGenerico(); // persona dada de baja del equipo
+      }
+
+      // Cuenta bloqueada por intentos fallidos (caso de prueba CP-06)
+      if (usuario.esta_bloqueado) {
+        return res.status(423).json({ error: `Cuenta bloqueada. Intenta en ${MINUTOS_BLOQUEO} minutos.` });
+      }
+
+      const correcta = await bcrypt.compare(contrasena, usuario.hash_contra);
+
+      if (!correcta) {
+        const intentos = usuario.intentos_fail + 1;
+        if (intentos >= MAX_INTENTOS) {
+          await pool.query(
+            'UPDATE usuario SET intentos_fail = 0, bloqueado = DATE_ADD(NOW(), INTERVAL ? MINUTE) WHERE id_usuario = ?',
+            [MINUTOS_BLOQUEO, usuario.id_usuario]
+          );
+          await registrarEvento('cuenta_bloqueada', { id: usuario.id_usuario, rol: usuario.rol }, {}, req.ip);
+        } else {
+          await pool.query('UPDATE usuario SET intentos_fail = ? WHERE id_usuario = ?', [intentos, usuario.id_usuario]);
+        }
+        await registrarEvento('login_fallido', { id: usuario.id_usuario, rol: usuario.rol }, { intentos }, req.ip);
+        return errorGenerico();
+      }
+
+      // Contraseña correcta: se reinician los intentos y se arma la sesión
+      await pool.query('UPDATE usuario SET intentos_fail = 0, bloqueado = NULL WHERE id_usuario = ?', [usuario.id_usuario]);
+
+      const datosSesion = { id: usuario.id_usuario, rol: usuario.rol, nombre: 'Administrador' };
+      if (usuario.rol === 'voluntario') {
+        datosSesion.nombre = usuario.nombre_voluntario;
+        datosSesion.id_voluntario = usuario.id_voluntario;
+      }
+      if (usuario.rol === 'organizacion') {
+        datosSesion.nombre = usuario.nombre_trabajador;
+        datosSesion.id_trabajador_organizacion = usuario.id_trabajador_organizacion;
+        datosSesion.id_organizacion = usuario.id_organizacion;
+        datosSesion.organizacion = usuario.organizacion;
+        datosSesion.cargo = usuario.cargo;
+        datosSesion.permisos = {
+          publicar: !!usuario.puede_publicar,
+          gestionar: !!usuario.puede_gestionar,
+          equipo: !!usuario.puede_administrar_equipo
+        };
+      }
+
+      // regenerate: nueva sesión con id nuevo (evita la fijación de sesión)
+      req.session.regenerate(async (error) => {
+        if (error) return res.status(500).json({ error: 'No se pudo iniciar sesión' });
+        req.session.usuario = datosSesion;
+        await registrarEvento('login_exitoso', datosSesion, {}, req.ip);
+        res.json({
+          rol: datosSesion.rol,
+          nombre: datosSesion.nombre,
+          cargo: datosSesion.cargo || null,
+          redireccion: PAGINA_INICIO[datosSesion.rol]
+        });
+      });
+    } catch (error) {
+      // Error sin detalles internos para el usuario; el detalle queda en la consola del servidor
+      console.error('Error en /api/login:', error);
+      res.status(500).json({ error: 'Ocurrió un problema. Intenta nuevamente.' });
+    }
+  }
+);
+
+// POST /api/logout
+router.post('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('va.sid');
+    res.json({ ok: true });
+  });
+});
+
+// GET /api/sesion → quién está conectado (las páginas lo usan para el menú y el nombre)
+router.get('/sesion', (req, res) => {
+  res.json({ usuario: req.session.usuario || null });
+});
+
+module.exports = router;

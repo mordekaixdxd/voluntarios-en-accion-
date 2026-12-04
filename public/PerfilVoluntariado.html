@@ -15,11 +15,11 @@
 <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-space-sm">
 <div class="flex items-center gap-space-sm">
 <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Registro Nacional de Voluntarios Activos • SENAPRED Interoperable</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary" data-campo="titulo_registro">Registro Nacional de Voluntarios Activos • SENAPRED Interoperable</span>
 </div>
 <div class="flex items-center gap-space-md">
-<span class="font-label-sm text-label-sm text-on-surface-variant">Última validación biométrica: 14 Ene 2025</span>
-<span class="bg-surface-container-high text-primary px-space-xs py-0.5 rounded font-label-sm text-label-sm">ID Cívico: #CL-VALP-9821</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" data-campo="miembro_desde">Última validación biométrica: 14 Ene 2025</span>
+<span class="bg-surface-container-high text-primary px-space-xs py-0.5 rounded font-label-sm text-label-sm" data-campo="id_texto">ID Cívico: #CL-VALP-9821</span>
 </div>
 </div>
 </div>
@@ -35,8 +35,8 @@
 </div>
 <div class="flex flex-col gap-space-xs">
 <div class="flex flex-wrap items-center gap-space-xs">
-<h1 class="font-headline-md text-headline-md text-primary tracking-tight">Camila Andrea Valenzuela Rojas</h1>
-<span class="inline-flex items-center gap-1 bg-surface-container text-primary font-label-md text-label-md px-space-xs py-0.5 rounded">
+<h1 class="font-headline-md text-headline-md text-primary tracking-tight" data-campo="nombre_completo">Camila Andrea Valenzuela Rojas</h1>
+<span class="inline-flex items-center gap-1 bg-surface-container text-primary font-label-md text-label-md px-space-xs py-0.5 rounded" data-campo="habilidades_texto">
 <span class="material-symbols-outlined text-[14px] text-secondary">medical_services</span>
               Brigadista Acreditada SENAPRED / Salud
             </span>
@@ -44,17 +44,17 @@
 <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 font-body-md text-body-md text-on-surface-variant">
 <div class="flex items-center gap-1">
 <span class="material-symbols-outlined text-[16px] text-outline">badge</span>
-<span>RUT: <strong class="text-on-surface font-semibold">18.492.015-4</strong></span>
+<span>RUT: <strong class="text-on-surface font-semibold" data-campo="rut">18.492.015-4</strong></span>
 <span class="material-symbols-outlined text-[14px] text-outline cursor-help" title="Identificador Nacional Bloqueado por Ley 19.628">lock</span>
 </div>
 <div class="flex items-center gap-1">
 <span class="material-symbols-outlined text-[16px] text-outline">cake</span>
-<span>12 de Abril de 1996 (28 años)</span>
+<span data-campo="nacimiento">12 de Abril de 1996 (28 años)</span>
 <span class="material-symbols-outlined text-[14px] text-outline cursor-help" title="Fecha certificada por Registro Civil">lock</span>
 </div>
 <div class="flex items-center gap-1">
 <span class="material-symbols-outlined text-[16px] text-outline">location_on</span>
-<span>Valparaíso, Región de Valparaíso</span>
+<span data-campo="comuna_texto">Valparaíso, Región de Valparaíso</span>
 </div>
 </div>
 </div>
@@ -97,7 +97,7 @@
               RUT Oficial
               <span class="material-symbols-outlined text-[14px] text-outline">lock</span>
 </label>
-<input class="bg-surface-container-high text-on-surface-variant cursor-not-allowed px-space-md py-2.5 rounded font-body-md text-body-md shadow-none outline-none" disabled="" type="text" value="18.492.015-4"/>
+<input class="bg-surface-container-high text-on-surface-variant cursor-not-allowed px-space-md py-2.5 rounded font-body-md text-body-md shadow-none outline-none" disabled="" id="perfil-rut" type="text"/>
 </div>
 <!-- Fecha de Nacimiento Disabled Field -->
 <div class="flex flex-col gap-space-xs">
@@ -105,14 +105,14 @@
               Fecha de Nacimiento
               <span class="material-symbols-outlined text-[14px] text-outline">lock</span>
 </label>
-<input class="bg-surface-container-high text-on-surface-variant cursor-not-allowed px-space-md py-2.5 rounded font-body-md text-body-md shadow-none outline-none" disabled="" type="text" value="12/04/1996 (28 años)"/>
+<input class="bg-surface-container-high text-on-surface-variant cursor-not-allowed px-space-md py-2.5 rounded font-body-md text-body-md shadow-none outline-none" disabled="" id="perfil-nacimiento" type="text"/>
 </div>
 <!-- Telefono Editable -->
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-md text-label-md text-on-surface" for="input-phone">Teléfono Celular Operativo *</label>
 <div class="relative flex items-center">
 <span class="absolute left-3 text-outline material-symbols-outlined text-[18px]">phone</span>
-<input class="w-full bg-surface-container-low pl-10 pr-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="input-phone" type="tel" value="+56 9 8765 4321"/>
+<input class="w-full bg-surface-container-low pl-10 pr-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="input-phone" type="tel"/>
 </div>
 <span class="font-label-sm text-label-sm text-outline">Habilitado para mensajes SMS satelitales de alerta.</span>
 </div>
@@ -135,24 +135,7 @@
 <label class="font-label-md text-label-md text-on-surface" for="select-region">Región de Residencia *</label>
 <div class="relative flex items-center">
 <span class="absolute left-3 text-outline material-symbols-outlined text-[18px]">map</span>
-<select class="w-full appearance-none bg-surface-container-low pl-10 pr-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="select-region">
-<option value="arica">Arica y Parinacota</option>
-<option value="tarapaca">Tarapacá</option>
-<option value="antofagasta">Antofagasta</option>
-<option value="atacama">Atacama</option>
-<option value="coquimbo">Coquimbo</option>
-<option selected="" value="valparaiso">Región de Valparaíso</option>
-<option value="metropolitana">Región Metropolitana</option>
-<option value="ohiggins">O'Higgins</option>
-<option value="maule">Maule</option>
-<option value="nuble">Ñuble</option>
-<option value="biobio">Biobío</option>
-<option value="araucania">La Araucanía</option>
-<option value="los_rios">Los Ríos</option>
-<option value="los_lagos">Los Lagos</option>
-<option value="aysen">Aysén</option>
-<option value="magallanes">Magallanes</option>
-</select>
+<select class="w-full appearance-none bg-surface-container-low pl-10 pr-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="select-region"><option selected="" value="1">Región Metropolitana</option></select>
 <span class="absolute right-3 text-outline material-symbols-outlined text-[18px] pointer-events-none">expand_more</span>
 </div>
 </div>
@@ -161,14 +144,7 @@
 <label class="font-label-md text-label-md text-on-surface" for="select-comuna">Comuna *</label>
 <div class="relative flex items-center">
 <span class="absolute left-3 text-outline material-symbols-outlined text-[18px]">location_city</span>
-<select class="w-full appearance-none bg-surface-container-low pl-10 pr-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="select-comuna">
-<option selected="" value="valparaiso">Valparaíso</option>
-<option value="vina_del_mar">Viña del Mar</option>
-<option value="concon">Concón</option>
-<option value="quilpue">Quilpué</option>
-<option value="villa_alemana">Villa Alemana</option>
-<option value="san_antonio">San Antonio</option>
-</select>
+<select class="w-full appearance-none bg-surface-container-low pl-10 pr-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" data-catalogo="comunas" id="select-comuna"><option value="">Cargando comunas...</option></select>
 <span class="absolute right-3 text-outline material-symbols-outlined text-[18px] pointer-events-none">expand_more</span>
 </div>
 </div>
@@ -177,7 +153,7 @@
 <label class="font-label-md text-label-md text-on-surface" for="input-address">Dirección Referencial de Residencia</label>
 <div class="relative flex items-center">
 <span class="absolute left-3 text-outline material-symbols-outlined text-[18px]">home</span>
-<input class="w-full bg-surface-container-low pl-10 pr-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="input-address" type="text" value="Cerro Alegre, Pasaje Bavestrello s/n, Valparaíso"/>
+<input class="w-full bg-surface-container-low pl-10 pr-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="input-address" type="text"/>
 </div>
 <span class="font-label-sm text-label-sm text-outline">Esta información se utiliza únicamente para el cálculo logístico de traslado a centros de evacuación.</span>
 </div>
@@ -274,54 +250,7 @@
 <!-- Habilidades: Chips Interactivos -->
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-md text-label-md text-on-surface">Especialidades y Capacidades de Apoyo (Seleccione todas las aplicables):</label>
-<div class="flex flex-wrap gap-space-xs pt-1" id="skills-container">
-<!-- Selected -->
-<button aria-pressed="true" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-primary text-on-primary shadow-sm" data-skill="primeros_auxilios" type="button">
-<span class="material-symbols-outlined text-[16px]">check</span>
-<span>Primeros auxilios</span>
-</button>
-<button aria-pressed="true" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-primary text-on-primary shadow-sm" data-skill="apoyo_psicologico" type="button">
-<span class="material-symbols-outlined text-[16px]">check</span>
-<span>Apoyo psicológico</span>
-</button>
-<button aria-pressed="true" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-primary text-on-primary shadow-sm" data-skill="atencion_publico" type="button">
-<span class="material-symbols-outlined text-[16px]">check</span>
-<span>Atención de público</span>
-</button>
-<!-- Non Selected initially -->
-<button aria-pressed="false" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container text-on-surface hover:bg-surface-variant" data-skill="logistica" type="button">
-<span class="material-symbols-outlined text-[16px] hidden">check</span>
-<span>Logística</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container text-on-surface hover:bg-surface-variant" data-skill="conduccion" type="button">
-<span class="material-symbols-outlined text-[16px] hidden">check</span>
-<span>Conducción</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container text-on-surface hover:bg-surface-variant" data-skill="cocina" type="button">
-<span class="material-symbols-outlined text-[16px] hidden">check</span>
-<span>Cocina comunitaria</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container text-on-surface hover:bg-surface-variant" data-skill="construccion" type="button">
-<span class="material-symbols-outlined text-[16px] hidden">check</span>
-<span>Construcción</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container text-on-surface hover:bg-surface-variant" data-skill="esfuerzo_fisico" type="button">
-<span class="material-symbols-outlined text-[16px] hidden">check</span>
-<span>Esfuerzo físico</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container text-on-surface hover:bg-surface-variant" data-skill="cuidado_animales" type="button">
-<span class="material-symbols-outlined text-[16px] hidden">check</span>
-<span>Cuidado de animales</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container text-on-surface hover:bg-surface-variant" data-skill="cuidado_ninos" type="button">
-<span class="material-symbols-outlined text-[16px] hidden">check</span>
-<span>Cuidado de niños</span>
-</button>
-<button aria-pressed="false" class="skill-chip px-space-md py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container text-on-surface hover:bg-surface-variant" data-skill="comunicaciones" type="button">
-<span class="material-symbols-outlined text-[16px] hidden">check</span>
-<span>Comunicaciones de radio (VHF)</span>
-</button>
-</div>
+<div class="flex flex-wrap gap-space-xs pt-1" id="skills-container"></div>
 </div>
 <!-- Días Disponibles -->
 <div class="flex flex-col gap-space-xs mt-space-sm">
@@ -329,43 +258,43 @@
 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-space-xs">
 <!-- Lunes (Active) -->
 <label class="flex flex-col items-center justify-center p-space-sm rounded-lg bg-primary text-on-primary cursor-pointer select-none text-center">
-<input checked="" class="day-checkbox sr-only" data-day="Lunes" type="checkbox"/>
+<input class="day-checkbox sr-only" data-day="Lunes" type="checkbox" value="lunes"/>
 <span class="font-label-sm text-label-sm uppercase">Lun</span>
 <span class="font-body-md text-body-md font-semibold">12h</span>
 </label>
 <!-- Martes (Inactive) -->
 <label class="flex flex-col items-center justify-center p-space-sm rounded-lg bg-surface-container text-on-surface hover:bg-surface-variant cursor-pointer select-none text-center">
-<input class="day-checkbox sr-only" data-day="Martes" type="checkbox"/>
+<input class="day-checkbox sr-only" data-day="Martes" type="checkbox" value="martes"/>
 <span class="font-label-sm text-label-sm uppercase">Mar</span>
 <span class="font-body-md text-body-md font-normal">-</span>
 </label>
 <!-- Miercoles (Active) -->
 <label class="flex flex-col items-center justify-center p-space-sm rounded-lg bg-primary text-on-primary cursor-pointer select-none text-center">
-<input checked="" class="day-checkbox sr-only" data-day="Miercoles" type="checkbox"/>
+<input class="day-checkbox sr-only" data-day="Miercoles" type="checkbox" value="miercoles"/>
 <span class="font-label-sm text-label-sm uppercase">Mié</span>
 <span class="font-body-md text-body-md font-semibold">12h</span>
 </label>
 <!-- Jueves (Inactive) -->
 <label class="flex flex-col items-center justify-center p-space-sm rounded-lg bg-surface-container text-on-surface hover:bg-surface-variant cursor-pointer select-none text-center">
-<input class="day-checkbox sr-only" data-day="Jueves" type="checkbox"/>
+<input class="day-checkbox sr-only" data-day="Jueves" type="checkbox" value="jueves"/>
 <span class="font-label-sm text-label-sm uppercase">Jue</span>
 <span class="font-body-md text-body-md font-normal">-</span>
 </label>
 <!-- Viernes (Active) -->
 <label class="flex flex-col items-center justify-center p-space-sm rounded-lg bg-primary text-on-primary cursor-pointer select-none text-center">
-<input checked="" class="day-checkbox sr-only" data-day="Viernes" type="checkbox"/>
+<input class="day-checkbox sr-only" data-day="Viernes" type="checkbox" value="viernes"/>
 <span class="font-label-sm text-label-sm uppercase">Vie</span>
 <span class="font-body-md text-body-md font-semibold">24h</span>
 </label>
 <!-- Sabado (Active) -->
 <label class="flex flex-col items-center justify-center p-space-sm rounded-lg bg-primary text-on-primary cursor-pointer select-none text-center">
-<input checked="" class="day-checkbox sr-only" data-day="Sabado" type="checkbox"/>
+<input class="day-checkbox sr-only" data-day="Sabado" type="checkbox" value="sabado"/>
 <span class="font-label-sm text-label-sm uppercase">Sáb</span>
 <span class="font-body-md text-body-md font-semibold">24h</span>
 </label>
 <!-- Domingo (Active) -->
 <label class="flex flex-col items-center justify-center p-space-sm rounded-lg bg-primary text-on-primary cursor-pointer select-none text-center">
-<input checked="" class="day-checkbox sr-only" data-day="Domingo" type="checkbox"/>
+<input class="day-checkbox sr-only" data-day="Domingo" type="checkbox" value="domingo"/>
 <span class="font-label-sm text-label-sm uppercase">Dom</span>
 <span class="font-body-md text-body-md font-semibold">24h</span>
 </label>
@@ -389,19 +318,19 @@
 <p class="font-label-sm text-label-sm text-outline">Marque únicamente si presenta limitaciones médicas que le impidan efectuar estas labores en zona de catástrofe:</p>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-xs mt-1">
 <label class="flex items-center gap-space-sm p-space-sm rounded bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input class="w-5 h-5 accent-primary rounded cursor-pointer" type="checkbox"/>
+<input class="w-5 h-5 accent-primary rounded cursor-pointer" data-limitacion="esfuerzo_fisico" type="checkbox" value="esfuerzo_fisico"/>
 <span class="font-body-md text-body-md text-on-surface">Esfuerzo físico severo</span>
 </label>
 <label class="flex items-center gap-space-sm p-space-sm rounded bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input class="w-5 h-5 accent-primary rounded cursor-pointer" type="checkbox"/>
+<input class="w-5 h-5 accent-primary rounded cursor-pointer" data-limitacion="altura" type="checkbox" value="altura"/>
 <span class="font-body-md text-body-md text-on-surface">Trabajo en altura geográfica o escalas</span>
 </label>
 <label class="flex items-center gap-space-sm p-space-sm rounded bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input class="w-5 h-5 accent-primary rounded cursor-pointer" type="checkbox"/>
+<input class="w-5 h-5 accent-primary rounded cursor-pointer" data-limitacion="humo" type="checkbox" value="humo"/>
 <span class="font-body-md text-body-md text-on-surface">Exposición a humo denso o cenizas</span>
 </label>
 <label class="flex items-center gap-space-sm p-space-sm rounded bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input class="w-5 h-5 accent-primary rounded cursor-pointer" type="checkbox"/>
+<input class="w-5 h-5 accent-primary rounded cursor-pointer" data-limitacion="de_pie_prolongado" type="checkbox" value="de_pie_prolongado"/>
 <span class="font-body-md text-body-md text-on-surface">Estar de pie por tiempo prolongado (&gt;6h)</span>
 </label>
 </div>
@@ -409,7 +338,7 @@
 <!-- Alergias -->
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-md text-label-md text-on-surface" for="input-allergies">Alergias o Condiciones Médicas Relevantes</label>
-<input class="bg-surface-container-low px-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="input-allergies" type="text" value="Ninguna registrada"/>
+<input class="bg-surface-container-low px-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all" id="input-allergies" type="text"/>
 </div>
 <!-- Contacto de Emergencia Obligatorio -->
 <div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm">
@@ -421,15 +350,15 @@
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-xs">
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-md text-label-md text-on-surface" for="input-contact-name">Nombre Completo *</label>
-<input class="bg-surface-container-lowest px-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none transition-all" id="input-contact-name" type="text" value="María Rojas"/>
+<input class="bg-surface-container-lowest px-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none transition-all" id="input-contact-name" type="text"/>
 </div>
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-md text-label-md text-on-surface" for="input-contact-rel">Parentesco *</label>
-<input class="bg-surface-container-lowest px-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none transition-all" id="input-contact-rel" type="text" value="Madre"/>
+<input class="bg-surface-container-lowest px-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none transition-all" id="input-contact-rel" type="text"/>
 </div>
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-md text-label-md text-on-surface" for="input-contact-phone">Teléfono Directo *</label>
-<input class="bg-surface-container-lowest px-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none transition-all" id="input-contact-phone" type="tel" value="+56 9 7654 3210"/>
+<input class="bg-surface-container-lowest px-space-md py-2.5 rounded font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary outline-none transition-all" id="input-contact-phone" type="tel"/>
 </div>
 </div>
 </div>
@@ -446,38 +375,11 @@
 </div>
 <h2 class="font-headline-sm text-headline-sm text-primary">5. Expediente Documental</h2>
 </div>
-<span class="font-label-sm text-label-sm text-secondary bg-surface-container px-space-xs py-0.5 rounded">2 Acreditados</span>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container px-space-xs py-0.5 rounded" data-campo="total_documentos">2 Acreditados</span>
 </div>
 <p class="font-body-md text-body-md text-on-surface-variant">Documentos oficiales que habilitan roles técnicos de respuesta en incidentes.</p>
 <!-- Document List -->
-<div class="flex flex-col gap-space-xs">
-<!-- Certificado 1 -->
-<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
-<div class="flex items-center gap-space-sm min-w-0">
-<span class="material-symbols-outlined text-error text-[28px] shrink-0">picture_as_pdf</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-md text-label-md text-on-surface truncate">cert_primeros_auxilios_redcross.pdf</span>
-<span class="font-label-sm text-label-sm text-outline">Cruz Roja Chilena • 2.4 MB</span>
-</div>
-</div>
-<span class="inline-flex items-center gap-1 bg-surface-container-lowest text-secondary font-label-sm text-label-sm px-2 py-0.5 rounded shrink-0">
-<span class="material-symbols-outlined text-[14px]">verified</span> Verificado
-            </span>
-</div>
-<!-- Certificado 2 -->
-<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
-<div class="flex items-center gap-space-sm min-w-0">
-<span class="material-symbols-outlined text-error text-[28px] shrink-0">picture_as_pdf</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-md text-label-md text-on-surface truncate">licencia_b.pdf</span>
-<span class="font-label-sm text-label-sm text-outline">Registro Civil • 1.1 MB</span>
-</div>
-</div>
-<span class="inline-flex items-center gap-1 bg-surface-container-lowest text-secondary font-label-sm text-label-sm px-2 py-0.5 rounded shrink-0">
-<span class="material-symbols-outlined text-[14px]">check_circle</span> Vigente
-            </span>
-</div>
-</div>
+<div class="flex flex-col gap-space-xs" id="lista-documentos"><p class="font-body-md text-body-md text-on-surface-variant">La carga de certificados se conectará en la siguiente etapa.</p></div>
 <!-- Accessible Upload Dropzone -->
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-md text-label-md text-on-surface">Subir nuevo documento o certificado</label>
@@ -680,5 +582,7 @@
       });
     }
   </script>
-</div></main><footer class="w-full bg-surface-container-low mt-space-xl shadow-[0_-1px_6px_rgba(0,0,0,0.03)]"><div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-space-lg flex flex-col gap-space-lg"><div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg items-start"><div class="flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary">shield</span><span class="font-headline-sm text-headline-sm text-primary">Red Nacional Cívica</span></div><p class="font-body-md text-body-md text-on-surface-variant">Coordinación comunitaria y canalización ciudadana ante catástrofes naturales y eventos de socorro en territorio chileno.</p></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Líneas Directas de Emergencia</span><ul class="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface"><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Ambulancia (SAMU)</span><a class="font-headline-sm text-headline-sm text-error font-bold hover:underline" href="tel:131">131</a></li><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Bomberos de Chile</span><a class="font-headline-sm text-headline-sm text-error font-bold hover:underline" href="tel:132">132</a></li><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Carabineros de Chile</span><a class="font-headline-sm text-headline-sm text-primary font-bold hover:underline" href="tel:133">133</a></li></ul></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Sello Académico Institucional</span><div class="bg-surface-container-lowest p-space-sm rounded flex flex-col gap-space-xs"><span class="font-label-md text-label-md text-on-surface font-semibold">Iniciativa de Extensión Universitaria</span><p class="font-body-md text-body-md text-on-surface-variant">Proyecto interdisciplinario para la gestión táctica de desastres, interoperabilidad comunitaria y fortalecimiento del voluntariado local en Chile.</p></div></div></div><div class="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant"><p>© 2025 Plataforma Cívica de Emergencias Chile. Licencia de Cooperación Abierta.</p><div class="flex gap-space-md"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>Protocolo de Campo Seguro</span><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">public</span>Acceso Universal WCAG 2.1 AA</span></div></div></div></footer><script src="js/navegacion.js"></script>
+</div></main><footer class="w-full bg-surface-container-low mt-space-xl shadow-[0_-1px_6px_rgba(0,0,0,0.03)]"><div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-space-lg flex flex-col gap-space-lg"><div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg items-start"><div class="flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary">shield</span><span class="font-headline-sm text-headline-sm text-primary">Red Nacional Cívica</span></div><p class="font-body-md text-body-md text-on-surface-variant">Coordinación comunitaria y canalización ciudadana ante catástrofes naturales y eventos de socorro en territorio chileno.</p></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Líneas Directas de Emergencia</span><ul class="flex flex-col gap-space-xs font-body-md text-body-md text-on-surface"><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Ambulancia (SAMU)</span><a class="font-headline-sm text-headline-sm text-error font-bold hover:underline" href="tel:131">131</a></li><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Bomberos de Chile</span><a class="font-headline-sm text-headline-sm text-error font-bold hover:underline" href="tel:132">132</a></li><li class="flex items-center justify-between bg-surface-container-lowest px-space-sm py-space-xs rounded"><span class="font-label-md text-label-md text-on-surface-variant">Carabineros de Chile</span><a class="font-headline-sm text-headline-sm text-primary font-bold hover:underline" href="tel:133">133</a></li></ul></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">Sello Académico Institucional</span><div class="bg-surface-container-lowest p-space-sm rounded flex flex-col gap-space-xs"><span class="font-label-md text-label-md text-on-surface font-semibold">Iniciativa de Extensión Universitaria</span><p class="font-body-md text-body-md text-on-surface-variant">Proyecto interdisciplinario para la gestión táctica de desastres, interoperabilidad comunitaria y fortalecimiento del voluntariado local en Chile.</p></div></div></div><div class="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant"><p>© 2025 Plataforma Cívica de Emergencias Chile. Licencia de Cooperación Abierta.</p><div class="flex gap-space-md"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>Protocolo de Campo Seguro</span><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">public</span>Acceso Universal WCAG 2.1 AA</span></div></div></div></footer><script src="js/api.js"></script>
+<script src="js/paginas/perfil-voluntario.js"></script>
+<script src="js/navegacion.js"></script>
 </body></html>
