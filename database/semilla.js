@@ -1,4 +1,4 @@
-
+// Llena MongoDB con datos de prueba (formularios y respuestas). Se corre con: npm run semilla
 require('dotenv').config();
 const { pool } = require('../src/db/mysql');
 const { conectarMongo, formularios, respuestas, auditoria, cerrarMongo } = require('../src/db/mongo');
@@ -28,6 +28,7 @@ const RESPUESTAS = [
   [3, 1, 3, { manipulacion_alimentos: 'No' }],
   [12, 5, 3, { manipulacion_alimentos: 'Sí' }]
 ];
+// Función principal: borra, inserta los datos de prueba y crea los índices
 async function main() {
   const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM postulacion');
   if (total < 12) {

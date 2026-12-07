@@ -19,7 +19,8 @@ DROP TABLE IF EXISTS
     voluntariado,
     usuario,
     comuna,
-    --las tablas de abajo no se utilizaran
+    sesion,
+    -- las tablas de abajo no se utilizaran
     tarea_habilidad, campana, campana_habilidad, aviso, documento_organizacion, region;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -188,7 +189,7 @@ CREATE TABLE emergencia(
     id_encargado                INT NOT NULL,           -- a cargo de la emergencia
     titulo                      VARCHAR(100) NOT NULL,
     id_clasificacion_emergencia INT NOT NULL,
-    gravedad                    ENUM('baja','media','alta') NOT NULL,
+    gravedad                    ENUM('baja','media','alta','critica') NOT NULL,
     id_comuna                   INT NOT NULL,
     punto_encuentro             VARCHAR(200) NOT NULL,
     referencia_acceso           VARCHAR(200) NULL,
@@ -246,6 +247,14 @@ CREATE TABLE asistencia(
     observaciones   VARCHAR(500) NULL,
     CHECK (hora_salida IS NULL OR hora_salida > hora_ingreso),
     FOREIGN KEY (id_postulacion) REFERENCES postulacion(id_postulacion)
+);
+
+-- Sesiones de la página (las usa el servidor, no se llenan a mano)
+CREATE TABLE sesion(
+    id_sesion   VARCHAR(128) PRIMARY KEY,
+    datos       TEXT NOT NULL,
+    expira      DATETIME NOT NULL,
+    INDEX (expira)
 );
 
 -- Usuarios (12345678)
@@ -308,7 +317,7 @@ INSERT INTO trabajador_organizacion(id_trabajador_organizacion, id_usuario, id_o
 
 INSERT INTO emergencia(id_emergencia, id_organizacion, id_encargado, titulo, id_clasificacion_emergencia, gravedad,
     id_comuna, punto_encuentro, referencia_acceso, fecha_inicio, fecha_termino, descripcion, estado, fecha_publicacion) VALUES
-(1, 1, 1, 'Incendio forestal en quebrada de Pirque', (SELECT id_clasificacion_emergencia FROM clasificacion_emergencia WHERE nombre = 'Incendio forestal'), 'alta',
+(1, 1, 1, 'Incendio forestal en quebrada de Pirque', (SELECT id_clasificacion_emergencia FROM clasificacion_emergencia WHERE nombre = 'Incendio forestal'), 'critica',
     (SELECT id_comuna FROM comuna WHERE nombre = 'Pirque'), 'Escuela El Principal, Camino El Principal 2100', 'Entrar por Av. Ramón Subercaseaux; estacionar en la cancha', DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 480 MINUTE), DATE_ADD(DATE_ADD(CURDATE(), INTERVAL 5 DAY), INTERVAL 1200 MINUTE),
     'Incendio forestal activo en la quebrada sector El Principal. Bomberos y CONAF trabajan en el combate directo; se necesitan voluntarios para apoyo en cortafuegos, primeros auxilios y reparto de agua a las familias evacuadas.', 'activa', DATE_SUB(NOW(), INTERVAL 30 HOUR)),
 (2, 1, 2, 'Anegamientos por temporal en Puente Alto', (SELECT id_clasificacion_emergencia FROM clasificacion_emergencia WHERE nombre = 'Temporal'), 'media',
@@ -391,3 +400,9 @@ INSERT INTO asistencia(id_postulacion, hora_ingreso, hora_salida, horas, observa
 (4,  DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 19 DAY), INTERVAL 540 MINUTE), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 19 DAY), INTERVAL 840 MINUTE), 5.00, 'Remoción de escombros en 3 viviendas'),
 (11, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 19 DAY), INTERVAL 540 MINUTE), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 19 DAY), INTERVAL 780 MINUTE), 4.00, NULL),
 (8,  DATE_SUB(NOW(), INTERVAL 2 HOUR), NULL, NULL, NULL);
+
+-- Usuario con permisos limitados para la página (opcional, recomendado).
+-- Quitar los -- de estas líneas, cambiar la contraseña y ponerla en el .env
+-- CREATE USER IF NOT EXISTS 'va_app'@'localhost' IDENTIFIED BY 'CambiarEstaContrasena';
+-- GRANT SELECT, INSERT, UPDATE, DELETE ON voluntariosEnAccion.* TO 'va_app'@'localhost';
+-- FLUSH PRIVILEGES;

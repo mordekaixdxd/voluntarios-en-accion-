@@ -1,5 +1,6 @@
-
+// Funciones de ayuda que usan todas las páginas
 (function () {
+  // Pide datos al servidor (API) y los devuelve
   async function api(url) {
     const respuesta = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
     if (respuesta.status === 401) {
@@ -12,12 +13,14 @@
     return datos;
   }
 
+  // Limpia un texto para mostrarlo seguro en la página
   function esc(valor) {
     return String(valor === null || valor === undefined ? '' : valor)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // Pone un texto dentro de un elemento de la página
   function poner(elemento, valor) {
     if (!elemento) return;
     const texto = valor === null || valor === undefined ? '' : String(valor);
@@ -32,6 +35,7 @@
     }
   }
 
+  // Llena varios campos de la página de una vez
   function rellenar(raiz, datos) {
     (raiz || document).querySelectorAll('[data-campo]').forEach((el) => {
       const campo = el.getAttribute('data-campo');
@@ -40,6 +44,7 @@
   }
 
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  // Convierte un texto de fecha en fecha
   function aFecha(texto) {
     if (!texto) return null;
     const [f, h = '00:00:00'] = String(texto).split(' ');
@@ -48,24 +53,30 @@
     return new Date(a, m - 1, d, hh, mm);
   }
   const dos = (n) => String(n).padStart(2, '0');
+  // Muestra la fecha completa (ej: 5 de diciembre de 2026)
   function fecha(texto) {
     const d = aFecha(texto);
     return d ? `${dos(d.getDate())} ${MESES[d.getMonth()]} ${d.getFullYear()}` : '—';
   }
+  // Muestra la fecha corta (ej: 5 dic)
   function fechaCorta(texto) {
     const d = aFecha(texto);
     return d ? `${dos(d.getDate())} ${MESES[d.getMonth()]}` : '—';
   }
+  // Muestra solo la hora
   function hora(texto) {
     const d = aFecha(texto);
     return d ? `${dos(d.getHours())}:${dos(d.getMinutes())}` : '—';
   }
+  // Muestra fecha y hora juntas
   function fechaHora(texto) {
     return texto ? `${fechaCorta(texto)}, ${hora(texto)}` : '—';
   }
+  // Muestra desde qué fecha hasta qué fecha
   function rango(inicio, termino) {
     return `${fechaCorta(inicio)} - ${fecha(termino)}`;
   }
+  // Dice hace cuánto tiempo pasó algo (ej: hace 5 min)
   function hace(texto) {
     const d = aFecha(texto);
     if (!d) return '';
@@ -77,10 +88,12 @@
   }
 
   const GRAVEDAD = {
-    alta:  { etiqueta: 'Urgente', icono: 'e911_emergency', insignia: 'bg-error-container text-on-error-container', barra: 'bg-error', texto: 'text-error' },
+    critica: { etiqueta: 'Crítica', icono: 'emergency_home', insignia: 'bg-error text-on-error', barra: 'bg-error', texto: 'text-error' },
+    alta:  { etiqueta: 'Alta', icono: 'e911_emergency', insignia: 'bg-error-container text-on-error-container', barra: 'bg-[#e8590c]', texto: 'text-[#c2410c]' },
     media: { etiqueta: 'Media', icono: 'warning', insignia: 'bg-[#ffe0b2] text-[#7a4100]', barra: 'bg-[#f57c00]', texto: 'text-[#b25b00]' },
     baja:  { etiqueta: 'Baja', icono: 'info', insignia: 'bg-secondary-container text-on-secondary-container', barra: 'bg-secondary', texto: 'text-secondary' }
   };
+  // Colores y texto según la gravedad de la emergencia
   function gravedad(g) { return GRAVEDAD[g] || GRAVEDAD.baja; }
 
   const ESTADO_POSTULACION = {
@@ -89,6 +102,7 @@
     rechazada: { etiqueta: 'Rechazada', clases: 'bg-error-container text-on-error-container', icono: 'cancel' },
     cancelada: { etiqueta: 'Cancelada', clases: 'bg-surface-container text-outline', icono: 'block' }
   };
+  // Colores y texto según el estado de la postulación
   function estadoPostulacion(e) { return ESTADO_POSTULACION[e] || ESTADO_POSTULACION.pendiente; }
 
   const ICONO_HABILIDAD = {
@@ -100,12 +114,15 @@
     'Cuidado de niños': 'child_care', 'Cuidado de adultos mayores': 'elderly', 'Cuidado de animales': 'pets',
     'Traducción o lengua de señas': 'sign_language'
   };
+  // Ícono de cada habilidad
   function iconoHabilidad(nombre) { return ICONO_HABILIDAD[nombre] || 'star'; }
 
+  // Calcula el porcentaje de cupos ocupados
   function porcentaje(parte, total) {
     return total > 0 ? Math.min(100, Math.round((parte / total) * 100)) : 0;
   }
 
+  // Muestra un mensaje dentro de una caja (ej: "no hay resultados")
   function mensaje(contenedor, texto, icono = 'info') {
     if (!contenedor) return;
     contenedor.innerHTML = `
@@ -115,6 +132,7 @@
       </div>`;
   }
 
+  // Lee un dato de la dirección de la página (ej: ?id=3)
   function parametro(nombre) {
     return new URLSearchParams(location.search).get(nombre);
   }

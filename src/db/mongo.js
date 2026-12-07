@@ -4,6 +4,7 @@ const { MongoClient } = require('mongodb');
 let cliente = null;
 let base = null;
 
+// Conecta con MongoDB (una sola vez)
 async function conectarMongo() {
   if (!base) {
     if (!process.env.MONGO_URI) throw new Error('Falta MONGO_URI en el archivo .env');
@@ -22,10 +23,12 @@ async function formularios() {
   return (await conectarMongo()).collection('formularios');
 }
 
+// Colección de respuestas de los voluntarios
 async function respuestas() {
   return (await conectarMongo()).collection('respuestas');
 }
 
+// Colección de auditoría (eventos de seguridad)
 async function auditoria() {
   return (await conectarMongo()).collection('auditoria');
 }
@@ -41,12 +44,14 @@ async function leerMongo(consulta, porDefecto) {
   }
 }
 
+// Prueba si MongoDB responde
 async function probarMongo() {
   const db = await conectarMongo();
   const respuesta = await db.command({ ping: 1 });
   return respuesta.ok === 1;
 }
 
+// Cierra la conexión con MongoDB
 async function cerrarMongo() {
   if (cliente) await cliente.close();
   cliente = null;

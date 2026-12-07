@@ -9,6 +9,7 @@ const { requiereSesion, requiereRol } = require('../middlewares/auth');
 const router = express.Router();
 router.use('/voluntario', requiereSesion, requiereRol('voluntario'));
 
+// Función para los voluntarios: datos de su panel
 router.get('/voluntario/panel', async (req, res) => {
   const idVoluntario = req.session.usuario.id_voluntario;
   try {

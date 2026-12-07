@@ -1,14 +1,16 @@
-
+// Página "Mis emergencias" (para los voluntarios)
 (function () {
   const { api, esc, rellenar, gravedad, estadoPostulacion, fecha, fechaCorta, hora, fechaHora, aFecha, porcentaje } = VA;
 
   const tablaPostulaciones = document.getElementById('tabla-postulaciones');
   const tablaHistorial = document.getElementById('tabla-historial');
 
+  // Muestra una fila de "no hay datos" en una tabla
   function filaVacia(tbody, columnas, texto) {
     tbody.innerHTML = `<tr><td class="py-space-md px-space-md text-center text-on-surface-variant" colspan="${columnas}">${esc(texto)}</td></tr>`;
   }
 
+  // Fila de cada postulación del voluntario
   function filaPostulacion(p) {
     const est = estadoPostulacion(p.estado);
     let accion = '<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">—</span>';
@@ -45,6 +47,7 @@
       </tr>`;
   }
 
+  // Fila del historial de emergencias anteriores
   function filaHistorial(h) {
     return `
       <tr class="hover:bg-surface-container-low/50 transition-colors">
@@ -67,6 +70,7 @@
       </tr>`;
   }
 
+  // Inicia el reloj del turno en terreno
   function iniciarCronometro(a) {
     const reloj = document.getElementById('live-timer');
     const barra = document.getElementById('shift-progress');
@@ -76,6 +80,7 @@
     const totalMs = finTurno - inicioTurno;
     const dos = (n) => String(n).padStart(2, '0');
 
+    // Actualiza el reloj cada segundo
     function tic() {
       if (!ingreso) {
         reloj.textContent = '00:00:00';
@@ -92,6 +97,7 @@
     if (ingreso) setInterval(tic, 1000);
   }
 
+  // Muestra el turno que el voluntario tiene ahora
   function mostrarActiva(a) {
     const seccion = document.getElementById('seccion-activa');
     if (!a) {
@@ -136,6 +142,7 @@
     iniciarCronometro(a);
   }
 
+  // Carga los datos del voluntario
   async function cargar() {
     let datos;
     try {

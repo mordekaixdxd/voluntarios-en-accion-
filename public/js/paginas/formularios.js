@@ -1,13 +1,15 @@
-
+// Llena las listas desplegables de los formularios (comunas, habilidades, equipo)
 (function () {
   const { api, esc, rellenar, iconoHabilidad } = VA;
 
+  // Llena una lista desplegable con opciones
   function llenarSelect(select, lista, textoVacio) {
     select.innerHTML = '';
     select.add(new Option(textoVacio, ''));
     lista.forEach((x) => select.add(new Option(x.nombre, x.id)));
   }
 
+  // Carga comunas, habilidades y tipos de emergencia
   async function catalogos() {
     let c;
     try {
@@ -23,7 +25,7 @@
     const chips = document.querySelector('[data-catalogo="habilidades"]');
     if (chips) {
       chips.innerHTML = c.habilidades.map((h) => `
-        <button aria-pressed="false" type="button" onclick="toggleChip(this)" data-id-habilidad="${h.id}" title="${esc(h.descripcion)}"
+        <button aria-pressed="false" type="button" onclick="marcarHabilidad(this)" data-id-habilidad="${h.id}" title="${esc(h.descripcion)}"
                 class="skill-chip px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[18px]">${iconoHabilidad(h.nombre)}</span>
           <span>${esc(h.nombre)}${h.requiere_certificacion ? ' *' : ''}</span>
@@ -31,6 +33,7 @@
     }
   }
 
+  // Carga las personas del equipo de la organización
   async function equipo() {
     const select = document.getElementById('selectEncargado');
     if (!select) return;
@@ -44,6 +47,7 @@
     select.innerHTML = datos.equipo.map((p) => `<option value="${p.id}">${esc(p.nombre)} (${esc(p.cargo)})</option>`).join('');
     select.value = String(datos.yo); 
 
+    // Muestra u oculta la parte que depende de lo elegido
     const mostrar = () => {
       const p = datos.equipo.find((x) => String(x.id) === select.value);
       if (!p) return;
@@ -58,7 +62,7 @@
     mostrar();
   }
 
-  ['registro-voluntario-form', 'registroOrgForm', 'emergencyPublishForm'].forEach((id) => {
+  ['form-registro-voluntario', 'form-registro-organizacion', 'emergencyPublishForm'].forEach((id) => {
     const form = document.getElementById(id);
     if (form) form.addEventListener('submit', (e) => e.preventDefault());
   });

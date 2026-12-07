@@ -11,12 +11,43 @@ const router = express.Router();
 
 const MAX_INTENTOS = 5;
 const MINUTOS_BLOQUEO = 15;
+// Se compara contra este hash cuando el correo no existe, así la respuesta tarda lo mismo
+const HASH_FALSO = bcrypt.hashSync('contrasena-que-no-existe', 10);
+
+// Intentos fallidos por correo + equipo (IP). Se bloquea solo a quien se equivoca,
+// así nadie puede dejar sin acceso al dueño de la cuenta desde otro computador.
+const intentosFallidos = new Map();
+setInterval(() => {
+  const ahora = Date.now();
+  for (const [clave, datos] of intentosFallidos) if (datos.vence < ahora) intentosFallidos.delete(clave);
+}, 60 * 1000).unref();
+
+// Revisa si el correo está bloqueado en este equipo
+function estaBloqueado(clave) {
+  const datos = intentosFallidos.get(clave);
+  return !!(datos && datos.bloqueadoHasta > Date.now());
+}
+
+// Suma un intento malo y bloquea al llegar a 5
+function sumarIntentoFallido(clave) {
+  const ahora = Date.now();
+  let datos = intentosFallidos.get(clave);
+  if (!datos || datos.vence < ahora) datos = { cantidad: 0, bloqueadoHasta: 0 };
+  datos.cantidad++;
+  datos.vence = ahora + MINUTOS_BLOQUEO * 60 * 1000;
+  if (datos.cantidad >= MAX_INTENTOS) {
+    datos.bloqueadoHasta = datos.vence;
+    datos.cantidad = 0;
+  }
+  intentosFallidos.set(clave, datos);
+  return datos;
+}
 
 // A qué página va cada rol después de entrar
 const PAGINA_INICIO = {
   voluntario: 'ExplorarEmergencia.html',
   organizacion: 'PanelOrganizacion.html',
-  admin: 'ExplorarEmergencia.html' // cambiar cuando exista la página de verificación
+  admin: 'AdminOrganizaciones.html'
 };
 
 // POST /api/login  { correo, contrasena }
@@ -30,13 +61,17 @@ router.post(
       return res.status(400).json({ error: 'Correo o contraseña con formato inválido' });
     }
     const { correo, contrasena } = req.body;
+    const claveIntentos = `${correo}|${req.ip}`;
+
+    if (estaBloqueado(claveIntentos)) {
+      return res.status(423).json({ error: `Demasiados intentos fallidos. Intenta en ${MINUTOS_BLOQUEO} minutos.` });
+    }
 
     try {
       // Consulta parametrizada: el "?" evita la inyección SQL.
       // Se une con voluntariado y con trabajador_organizacion para saber quién es la persona.
       const [filas] = await pool.query(
-        `SELECT u.id_usuario, u.hash_contra, u.rol, u.activo, u.intentos_fail,
-                (u.bloqueado IS NOT NULL AND u.bloqueado > NOW()) AS esta_bloqueado,
+        `SELECT u.id_usuario, u.hash_contra, u.rol, u.activo,
                 v.id_voluntario,
                 CONCAT(v.nombres, ' ', v.apellido_paterno) AS nombre_voluntario,
                 t.id_trabajador_organizacion, t.id_organizacion, t.activo AS trabajador_activo,
@@ -56,35 +91,30 @@ router.post(
       // Mensaje genérico: no revela si el correo existe (caso de prueba CP-11)
       const errorGenerico = () => res.status(401).json({ error: 'Correo o contraseña incorrectos' });
 
-      if (!usuario || !usuario.activo) return errorGenerico();
+      if (!usuario || !usuario.activo) {
+        await bcrypt.compare(contrasena, HASH_FALSO);
+        if (sumarIntentoFallido(claveIntentos).bloqueadoHasta) {
+          return res.status(423).json({ error: `Demasiados intentos fallidos. Intenta en ${MINUTOS_BLOQUEO} minutos.` });
+        }
+        return errorGenerico();
+      }
       if (usuario.rol === 'organizacion' && (!usuario.id_trabajador_organizacion || !usuario.trabajador_activo)) {
         return errorGenerico(); // persona dada de baja del equipo
-      }
-
-      // Cuenta bloqueada por intentos fallidos (caso de prueba CP-06)
-      if (usuario.esta_bloqueado) {
-        return res.status(423).json({ error: `Cuenta bloqueada. Intenta en ${MINUTOS_BLOQUEO} minutos.` });
       }
 
       const correcta = await bcrypt.compare(contrasena, usuario.hash_contra);
 
       if (!correcta) {
-        const intentos = usuario.intentos_fail + 1;
-        if (intentos >= MAX_INTENTOS) {
-          await pool.query(
-            'UPDATE usuario SET intentos_fail = 0, bloqueado = DATE_ADD(NOW(), INTERVAL ? MINUTE) WHERE id_usuario = ?',
-            [MINUTOS_BLOQUEO, usuario.id_usuario]
-          );
-          await registrarEvento('cuenta_bloqueada', { id: usuario.id_usuario, rol: usuario.rol }, {}, req.ip);
-        } else {
-          await pool.query('UPDATE usuario SET intentos_fail = ? WHERE id_usuario = ?', [intentos, usuario.id_usuario]);
+        const datos = sumarIntentoFallido(claveIntentos);
+        if (datos.bloqueadoHasta) {
+          await registrarEvento('login_bloqueado', { id: usuario.id_usuario, rol: usuario.rol }, {}, req.ip);
+          return res.status(423).json({ error: `Demasiados intentos fallidos. Intenta en ${MINUTOS_BLOQUEO} minutos.` });
         }
-        await registrarEvento('login_fallido', { id: usuario.id_usuario, rol: usuario.rol }, { intentos }, req.ip);
+        await registrarEvento('login_fallido', { id: usuario.id_usuario, rol: usuario.rol }, { intentos: datos.cantidad }, req.ip);
         return errorGenerico();
       }
 
-      // Contraseña correcta: se reinician los intentos y se arma la sesión
-      await pool.query('UPDATE usuario SET intentos_fail = 0, bloqueado = NULL WHERE id_usuario = ?', [usuario.id_usuario]);
+      intentosFallidos.delete(claveIntentos);
 
       const datosSesion = { id: usuario.id_usuario, rol: usuario.rol, nombre: 'Administrador' };
       if (usuario.rol === 'voluntario') {

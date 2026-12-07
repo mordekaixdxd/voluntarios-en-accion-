@@ -1,4 +1,4 @@
-
+// Página para explorar emergencias (para los voluntarios)
 (function () {
   const { api, esc, gravedad, iconoHabilidad, porcentaje, hace, rango, mensaje } = VA;
 
@@ -11,6 +11,7 @@
 
   let misHabilidades = null; // se cargan solo si el voluntario marca el filtro
 
+  // Arma la tarjeta de cada emergencia
   function tarjeta(e) {
     const g = gravedad(e.gravedad);
     const libres = Math.max(0, e.cupos - e.ocupados);
@@ -79,12 +80,14 @@
       </article>`;
   }
 
+  // Carga las comunas y habilidades de los filtros
   async function cargarCatalogos() {
     const c = await api('/api/catalogos');
     c.comunas.forEach((co) => selComuna.add(new Option(co.nombre, co.id)));
     c.habilidades.forEach((h) => selHabilidad.add(new Option(h.nombre, h.id)));
   }
 
+  // Carga las emergencias según los filtros
   async function cargarEmergencias() {
     mensaje(lista, 'Cargando emergencias...', 'hourglass_top');
     const filtros = new URLSearchParams();

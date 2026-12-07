@@ -2,6 +2,7 @@
 // Si MongoDB falla, la acción principal NO se cae: solo se avisa en la consola.
 const { auditoria } = require('../db/mongo');
 
+// Guarda un evento (ej: inicio de sesión fallido)
 async function registrarEvento(evento, usuario, detalle = {}, ip = null) {
   try {
     const coleccion = await auditoria();

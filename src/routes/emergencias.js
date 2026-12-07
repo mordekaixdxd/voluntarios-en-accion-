@@ -18,6 +18,7 @@ const HABILIDADES = `(SELECT GROUP_CONCAT(DISTINCT h.nombre ORDER BY h.nombre SE
                         JOIN habilidad h ON h.id_habilidad = t.id_habilidad
                        WHERE t.id_emergencia = e.id_emergencia)`;
 
+// Convierte "a|b|c" en una lista
 const lista = (texto) => (texto ? texto.split('|') : []);
 
 // Listado: solo emergencias ACTIVAS, vigentes y de organizaciones VERIFICADAS
@@ -25,7 +26,7 @@ router.get(
   '/emergencias',
   query('comuna').optional({ values: 'falsy' }).isInt({ min: 1 }).toInt(),
   query('habilidad').optional({ values: 'falsy' }).isInt({ min: 1 }).toInt(),
-  query('gravedad').optional({ values: 'falsy' }).isIn(['alta', 'media', 'baja']),
+  query('gravedad').optional({ values: 'falsy' }).isIn(['critica', 'alta', 'media', 'baja']),
   async (req, res) => {
     if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Filtros inválidos' });
     const { comuna, habilidad, gravedad } = req.query;
@@ -56,7 +57,7 @@ router.get(
             AND o.estado_verificado = 'verificado'
             AND e.fecha_termino > NOW()
             ${condiciones.length ? 'AND ' + condiciones.join(' AND ') : ''}
-          ORDER BY FIELD(e.gravedad, 'alta', 'media', 'baja'), e.fecha_inicio`,
+          ORDER BY FIELD(e.gravedad, 'critica', 'alta', 'media', 'baja'), e.fecha_inicio`,
         valores
       );
       res.json(filas.map((f) => ({ ...f, cupos: Number(f.cupos), habilidades: lista(f.habilidades) })));

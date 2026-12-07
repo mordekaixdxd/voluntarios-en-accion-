@@ -1,4 +1,4 @@
-
+// Página de gestión de una emergencia (para la organización)
 (function () {
   const { api, esc, rellenar, gravedad, estadoPostulacion, porcentaje, fecha, fechaHora, hora, rango, hace, parametro, mensaje, iconoHabilidad } = VA;
 
@@ -11,11 +11,14 @@
   const LIMITACIONES = { humo: 'humo', altura: 'altura', esfuerzo_fisico: 'esfuerzo físico', de_pie_prolongado: 'estar de pie mucho rato' };
   let datos = null;
 
+  // Saca las iniciales de un nombre
   const iniciales = (n) => n.split(' ').filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+  // Muestra una fila de "no hay datos" en una tabla
   const vacia = (tbody, cols, texto) => {
     tbody.innerHTML = `<tr><td class="py-3.5 px-space-md text-center text-on-surface-variant" colspan="${cols}">${esc(texto)}</td></tr>`;
   };
 
+  // Tarjeta de cada voluntario que postuló
   function tarjetaPostulante(p) {
     const est = estadoPostulacion(p.estado);
     const habilidades = p.habilidades.map((h) => `
@@ -58,6 +61,7 @@
       </div>`;
   }
 
+  // Fila de cada voluntario aceptado
   function filaAceptado(p) {
     const salud = [
       p.grupo_sanguineo ? 'Grupo ' + p.grupo_sanguineo : null,
@@ -91,6 +95,7 @@
       </tr>`;
   }
 
+  // Tarjeta de cada tarea con sus cupos
   function tarjetaTarea(t) {
     const pct = porcentaje(t.ocupados, t.cupos);
     return `
@@ -116,6 +121,7 @@
       </div>`;
   }
 
+  // Fila de horas trabajadas de cada voluntario
   function filaHoras(p) {
     const enCurso = p.hora_ingreso && !p.hora_salida;
     const estado = enCurso
@@ -135,12 +141,20 @@
       </tr>`;
   }
 
+  // Excel ejecuta como fórmula lo que empieza con = + - @ ; se antepone ' para que sea solo texto
+  function celdaCSV(valor) {
+    let texto = String(valor);
+    if (/^[=+\-@\t\r]/.test(texto)) texto = "'" + texto;
+    return `"${texto.replace(/"/g, '""')}"`;
+  }
+
+  // Descarga la asistencia en un archivo para Excel
   window.descargarCSV = function () {
     if (!datos) return;
     const filas = datos.postulaciones.filter((p) => p.hora_ingreso);
     const csv = ['RUT;Nombre;Tarea;Ingreso;Salida;Horas']
       .concat(filas.map((p) => [p.rut, p.nombre, p.tarea, p.hora_ingreso, p.hora_salida || '', p.horas === null ? '' : p.horas]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')))
+        .map(celdaCSV).join(';')))
       .join('\n');
     const enlace = document.createElement('a');
     enlace.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -148,6 +162,7 @@
     enlace.click();
   };
 
+  // Carga todos los datos de la emergencia
   async function cargar() {
     const id = parametro('id');
     if (!id || !/^\d+$/.test(id)) {
@@ -198,6 +213,26 @@
     if (barra) barra.style.width = pct + '%';
     const cerrar = document.getElementById('btn-open-modal');
     if (cerrar && e.estado !== 'activa') cerrar.classList.add('hidden');
+
+    // Si es borrador: botón para publicarla desde aquí
+    if (cerrar && e.estado === 'borrador' && !document.getElementById('btn-publicar-borrador')) {
+      const publicar = document.createElement('button');
+      publicar.type = 'button';
+      publicar.id = 'btn-publicar-borrador';
+      publicar.className = 'inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-secondary text-on-secondary font-label-lg text-label-lg shadow-sm';
+      publicar.innerHTML = '<span class="material-symbols-outlined text-[18px]">campaign</span>Publicar emergencia';
+      publicar.addEventListener('click', async () => {
+        publicar.disabled = true;
+        const respuesta = await fetch(`/api/organizacion/emergencias/${e.id}/publicar`, { method: 'POST' });
+        const resultado = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) {
+          publicar.disabled = false;
+          return window.alert(resultado.error || 'No se pudo publicar');
+        }
+        location.reload();
+      });
+      cerrar.parentElement.insertBefore(publicar, cerrar);
+    }
 
     listaPostulantes.innerHTML = postulaciones.length
       ? postulaciones.map(tarjetaPostulante).join('')

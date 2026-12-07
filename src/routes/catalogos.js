@@ -6,6 +6,7 @@ const { pool } = require('../db/mysql');
 
 const router = express.Router();
 
+// Entrega comunas, habilidades y tipos de emergencia
 router.get('/catalogos', async (req, res) => {
   try {
     const [comunas] = await pool.query('SELECT id_comuna AS id, nombre FROM comuna ORDER BY nombre');

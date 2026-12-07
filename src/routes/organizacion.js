@@ -4,15 +4,17 @@
 //   GET /api/organizacion/equipo                   → PublicarEmergencia.html (elegir encargado)
 // La organización SIEMPRE sale de la sesión: un trabajador solo ve lo de su organización.
 const express = require('express');
-const { param, validationResult } = require('express-validator');
+const { param, body, validationResult } = require('express-validator');
 const { pool } = require('../db/mysql');
 const { respuestas, formularios, leerMongo } = require('../db/mongo');
 const { requiereSesion, requiereRol } = require('../middlewares/auth');
 const { registrarEvento } = require('../utils/auditoria');
+const { avisarEmergenciaCritica } = require('../utils/avisos');
 
 const router = express.Router();
 router.use('/organizacion', requiereSesion, requiereRol('organizacion'));
 
+// Convierte "a|b|c" en una lista
 const lista = (texto) => (texto ? texto.split('|') : []);
 
 // Habilidades de un voluntario como texto "A|B|C"
@@ -20,6 +22,7 @@ const HABILIDADES_VOL = `(SELECT GROUP_CONCAT(h.nombre ORDER BY h.nombre SEPARAT
                             FROM voluntario_habilidad vh JOIN habilidad h ON h.id_habilidad = vh.id_habilidad
                            WHERE vh.id_voluntario = v.id_voluntario)`;
 
+// Datos del panel de la organización
 router.get('/organizacion/panel', async (req, res) => {
   const { id_organizacion: idOrg, id_trabajador_organizacion: idTrabajador } = req.session.usuario;
   try {
@@ -68,7 +71,7 @@ router.get('/organizacion/panel', async (req, res) => {
          JOIN comuna co ON co.id_comuna = e.id_comuna
          JOIN trabajador_organizacion t ON t.id_trabajador_organizacion = e.id_encargado
         WHERE e.id_organizacion = ?
-        ORDER BY FIELD(e.estado, 'activa', 'borrador', 'cerrada'), FIELD(e.gravedad, 'alta', 'media', 'baja'), e.fecha_inicio DESC`,
+        ORDER BY FIELD(e.estado, 'activa', 'borrador', 'cerrada'), FIELD(e.gravedad, 'critica', 'alta', 'media', 'baja'), e.fecha_inicio DESC`,
       [idOrg]
     );
 
@@ -111,6 +114,7 @@ router.get('/organizacion/panel', async (req, res) => {
   }
 });
 
+// Datos para gestionar una emergencia (postulantes, tareas y horas)
 router.get('/organizacion/emergencias/:id/gestion', param('id').isInt({ min: 1 }).toInt(), async (req, res) => {
   if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Emergencia inválida' });
   const id = req.params.id;
@@ -183,6 +187,7 @@ router.get('/organizacion/emergencias/:id/gestion', param('id').isInt({ min: 1 }
       }));
     });
 
+    // Cuenta postulaciones según su estado
     const cuenta = (estado) => postulaciones.filter((p) => p.estado === estado).length;
     res.json({
       emergencia,
@@ -207,6 +212,7 @@ router.get('/organizacion/emergencias/:id/gestion', param('id').isInt({ min: 1 }
   }
 });
 
+// Lista del equipo de la organización
 router.get('/organizacion/equipo', async (req, res) => {
   try {
     const [equipo] = await pool.query(
@@ -223,6 +229,173 @@ router.get('/organizacion/equipo', async (req, res) => {
   } catch (error) {
     console.error('Error en GET /api/organizacion/equipo:', error);
     res.status(500).json({ error: 'No se pudo cargar el equipo' });
+  }
+});
+
+// ---------- T05: publicar emergencia o guardarla como borrador ----------
+//   POST /api/organizacion/emergencias              { ...datos, estado: 'activa' | 'borrador', tareas: [...] }
+//   POST /api/organizacion/emergencias/:id/publicar  (un borrador pasa a activa)
+
+// Solo deja pasar a quien puede publicar emergencias
+function puedePublicar(req, res, next) {
+  if (req.session.usuario.permisos && req.session.usuario.permisos.publicar) return next();
+  registrarEvento('acceso_denegado', req.session.usuario, { ruta: req.originalUrl }, req.ip);
+  res.status(403).json({ error: 'Tu cargo no permite publicar emergencias' });
+}
+
+// Revisa si la organización ya fue verificada
+async function organizacionVerificada(idOrganizacion) {
+  const [[org]] = await pool.query('SELECT estado_verificado FROM organizacion WHERE id_organizacion = ?', [idOrganizacion]);
+  return org && org.estado_verificado === 'verificado';
+}
+
+// "2026-12-10T08:00" (lo que entrega el navegador) → "2026-12-10 08:00:00" (lo que guarda MySQL)
+const aFechaMySQL = (valor) => String(valor).replace('T', ' ').slice(0, 16) + ':00';
+// Revisa que la fecha tenga el formato correcto
+const fechaValida = (valor) => /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(valor || ''));
+
+// Función para que la organización cree una emergencia (borrador o publicada)
+router.post(
+  '/organizacion/emergencias',
+  puedePublicar,
+  body('estado').isIn(['activa', 'borrador']),
+  body('titulo').trim().isLength({ min: 5, max: 100 }),
+  body('id_clasificacion_emergencia').isInt({ min: 1 }).toInt(),
+  body('gravedad').isIn(['critica', 'alta', 'media', 'baja']),
+  body('id_comuna').isInt({ min: 1 }).toInt(),
+  body('punto_encuentro').trim().isLength({ min: 3, max: 200 }),
+  body('descripcion').trim().isLength({ min: 10, max: 500 }),
+  body('fecha_inicio').custom(fechaValida),
+  body('fecha_termino').custom(fechaValida).custom((valor, { req }) => aFechaMySQL(valor) > aFechaMySQL(req.body.fecha_inicio)),
+  body('id_encargado').isInt({ min: 1 }).toInt(),
+  body('tareas').isArray({ max: 20 }),
+  body('tareas.*.titulo').trim().isLength({ min: 3, max: 100 }),
+  body('tareas.*.descripcion').trim().isLength({ min: 3, max: 500 }),
+  body('tareas.*.cupos').isInt({ min: 1, max: 500 }).toInt(),
+  body('tareas.*.horario_inicio').custom(fechaValida),
+  body('tareas.*.horario_termino').custom(fechaValida).custom((valor, { req, path }) => {
+    const indice = Number(path.match(/\d+/)[0]);
+    return aFechaMySQL(valor) > aFechaMySQL(req.body.tareas[indice].horario_inicio);
+  }),
+  body('tareas.*.id_habilidad').isInt({ min: 1 }).toInt(),
+  body('tareas.*.requisito_obligatorio').isBoolean().toBoolean(),
+  body('tareas.*.instrucciones').trim().isLength({ min: 3, max: 500 }),
+  async (req, res) => {
+    const errores = validationResult(req);
+    if (!errores.isEmpty()) {
+      const MENSAJES = {
+        titulo: 'El título debe tener entre 5 y 100 caracteres',
+        id_clasificacion_emergencia: 'Elige el tipo de emergencia',
+        gravedad: 'Elige el nivel de gravedad',
+        id_comuna: 'Elige la comuna',
+        punto_encuentro: 'Escribe el punto de encuentro',
+        descripcion: 'La descripción debe tener entre 10 y 500 caracteres',
+        fecha_inicio: 'Revisa la fecha de inicio',
+        fecha_termino: 'La fecha de término debe ser posterior al inicio',
+        id_encargado: 'Elige el encargado en terreno'
+      };
+      const campo = errores.array()[0].path;
+      const mensaje = MENSAJES[campo] || (campo.startsWith('tareas')
+        ? `Revisa la tarea ${Number((campo.match(/\d+/) || [0])[0]) + 1}: todos sus campos son obligatorios y el término debe ser después del inicio`
+        : 'Revisa los datos del formulario');
+      return res.status(400).json({ error: mensaje, campo });
+    }
+
+    const datos = req.body;
+    const { id_organizacion: idOrganizacion } = req.session.usuario;
+
+    if (datos.estado === 'activa') {
+      if (!datos.tareas.length) return res.status(400).json({ error: 'Para publicar, agrega al menos una tarea' });
+      if (!(await organizacionVerificada(idOrganizacion))) {
+        return res.status(403).json({ error: 'Tu organización aún no está verificada. Puedes guardarla como borrador.' });
+      }
+    }
+
+    let conexion;
+    try {
+      conexion = await pool.getConnection();
+
+      // El encargado tiene que ser de ESTA organización
+      const [[encargado]] = await conexion.query(
+        'SELECT id_trabajador_organizacion FROM trabajador_organizacion WHERE id_trabajador_organizacion = ? AND id_organizacion = ? AND activo = TRUE',
+        [datos.id_encargado, idOrganizacion]
+      );
+      if (!encargado) return res.status(400).json({ error: 'El encargado no pertenece a tu organización' });
+
+      await conexion.beginTransaction();
+      const [emergencia] = await conexion.query(
+        `INSERT INTO emergencia (id_organizacion, id_encargado, titulo, id_clasificacion_emergencia, gravedad, id_comuna,
+           punto_encuentro, fecha_inicio, fecha_termino, descripcion, estado)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [idOrganizacion, datos.id_encargado, datos.titulo, datos.id_clasificacion_emergencia, datos.gravedad, datos.id_comuna,
+          datos.punto_encuentro, aFechaMySQL(datos.fecha_inicio), aFechaMySQL(datos.fecha_termino), datos.descripcion, datos.estado]
+      );
+
+      for (const tarea of datos.tareas) {
+        await conexion.query(
+          `INSERT INTO tarea (id_emergencia, titulo, descripcion, cupos_requeridos, horario_inicio, horario_termino,
+             id_habilidad, requisito_obligatorio, instrucciones)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [emergencia.insertId, tarea.titulo, tarea.descripcion, tarea.cupos, aFechaMySQL(tarea.horario_inicio),
+            aFechaMySQL(tarea.horario_termino), tarea.id_habilidad, tarea.requisito_obligatorio, tarea.instrucciones]
+        );
+      }
+      await conexion.commit();
+
+      await registrarEvento('emergencia_' + (datos.estado === 'activa' ? 'publicada' : 'borrador'), req.session.usuario,
+        { id_emergencia: emergencia.insertId, gravedad: datos.gravedad }, req.ip);
+
+      // Si es crítica y se publicó: correo a todos los voluntarios (sin hacer esperar la respuesta)
+      if (datos.estado === 'activa' && datos.gravedad === 'critica') {
+        avisarEmergenciaCritica(emergencia.insertId).catch((error) => console.error('Aviso de emergencia crítica:', error.message));
+      }
+
+      res.status(201).json({
+        id: emergencia.insertId,
+        estado: datos.estado,
+        mensaje: datos.estado === 'activa' ? 'Emergencia publicada.' : 'Emergencia guardada como borrador.'
+      });
+    } catch (error) {
+      if (conexion) await conexion.rollback().catch(() => {});
+      if (error.code === 'ER_NO_REFERENCED_ROW_2') return res.status(400).json({ error: 'La comuna, el tipo o alguna habilidad no existe' });
+      console.error('Error en POST /api/organizacion/emergencias:', error);
+      res.status(500).json({ error: 'No se pudo guardar la emergencia' });
+    } finally {
+      if (conexion) conexion.release();
+    }
+  }
+);
+
+// Publica una emergencia que estaba en borrador
+router.post('/organizacion/emergencias/:id/publicar', puedePublicar, param('id').isInt({ min: 1 }).toInt(), async (req, res) => {
+  if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Emergencia inválida' });
+  const idOrganizacion = req.session.usuario.id_organizacion;
+  try {
+    if (!(await organizacionVerificada(idOrganizacion))) {
+      return res.status(403).json({ error: 'Tu organización aún no está verificada' });
+    }
+    const [[emergencia]] = await pool.query(
+      `SELECT e.gravedad, e.fecha_termino > NOW() AS vigente,
+              (SELECT COUNT(*) FROM tarea t WHERE t.id_emergencia = e.id_emergencia) AS tareas
+         FROM emergencia e WHERE e.id_emergencia = ? AND e.id_organizacion = ? AND e.estado = 'borrador'`,
+      [req.params.id, idOrganizacion]
+    );
+    if (!emergencia) return res.status(404).json({ error: 'Borrador no encontrado' });
+    if (!emergencia.tareas) return res.status(400).json({ error: 'El borrador no tiene tareas' });
+    if (!emergencia.vigente) return res.status(400).json({ error: 'La fecha de término ya pasó' });
+
+    await pool.query(
+      "UPDATE emergencia SET estado = 'activa', fecha_publicacion = NOW() WHERE id_emergencia = ? AND id_organizacion = ?",
+      [req.params.id, idOrganizacion]
+    );
+    await registrarEvento('emergencia_publicada', req.session.usuario, { id_emergencia: req.params.id, gravedad: emergencia.gravedad }, req.ip);
+    if (emergencia.gravedad === 'critica') {
+      avisarEmergenciaCritica(req.params.id).catch((error) => console.error('Aviso de emergencia crítica:', error.message));
+    }
+    res.json({ ok: true, mensaje: 'Emergencia publicada.' });
+  } catch (error) {
+    console.error('Error en POST /api/organizacion/emergencias/:id/publicar:', error);
+    res.status(500).json({ error: 'No se pudo publicar la emergencia' });
   }
 });
 

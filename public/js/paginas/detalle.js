@@ -1,4 +1,4 @@
-
+// Página del detalle de una emergencia (para los voluntarios)
 (function () {
   const { api, esc, rellenar, gravedad, iconoHabilidad, porcentaje, fecha, fechaCorta, hora, rango, hace, parametro, mensaje, estadoPostulacion } = VA;
 
@@ -9,6 +9,7 @@
   let sesion = null;
   try { sesion = JSON.parse(localStorage.getItem('emergencias_chile_session') || 'null'); } catch (e) {}
 
+  // Botón de cada tarea (postular o ver el estado de la postulación)
   function botonTarea(t) {
     const libres = t.cupos - t.ocupados;
     if (t.mi_estado) {
@@ -26,6 +27,7 @@
               <span class="material-symbols-outlined text-[20px]">how_to_reg</span>Postular a esta tarea</button>`;
   }
 
+  // Arma la tarjeta de cada tarea
   function tarjetaTarea(t) {
     const libres = Math.max(0, t.cupos - t.ocupados);
     const habilidades = t.habilidades.map((h) => `
@@ -69,10 +71,12 @@
       </div>`;
   }
 
+  // Saca las iniciales de un nombre (ej: Camila Valenzuela -> CV)
   function iniciales(nombre) {
     return nombre.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
   }
 
+  // Carga los datos de la emergencia y sus tareas
   async function cargar() {
     const id = parametro('id');
     if (!id || !/^\d+$/.test(id)) {
@@ -155,6 +159,7 @@
   }
 
   if (modal) {
+    // Cierra la ventana emergente
     const cerrar = () => modal.classList.add('hidden');
     ['btn-cerrar-modal', 'btn-cancelar-modal', 'btn-confirmar-modal'].forEach((id) => {
       const b = document.getElementById(id);

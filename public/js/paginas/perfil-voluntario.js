@@ -1,10 +1,11 @@
-
+// Página del perfil del voluntario
 (function () {
   const { api, esc, rellenar, fecha, aFecha } = VA;
 
   const ACTIVO = 'bg-primary text-on-primary shadow-sm';
   const INACTIVO = 'bg-surface-container text-on-surface hover:bg-surface-variant';
 
+  // Calcula la edad con la fecha de nacimiento
   function edad(nacimiento) {
     const n = aFecha(nacimiento);
     const hoy = new Date();
@@ -13,6 +14,7 @@
     return anios;
   }
 
+  // Arma la etiqueta de cada habilidad
   function chip(h, marcada) {
     return `
       <button aria-pressed="${marcada}" type="button" data-id-habilidad="${h.id}" title="${esc(h.descripcion)}"
@@ -22,6 +24,7 @@
       </button>`;
   }
 
+  // Carga los datos del voluntario en el perfil
   async function cargar() {
     let panel, cat;
     try {
@@ -46,6 +49,7 @@
       total_documentos: `${p.habilidades.length} habilidades`
     });
 
+    // Pone un valor en un campo del formulario
     const valor = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
     valor('perfil-rut', p.rut);
     valor('perfil-nacimiento', `${fecha(p.fecha_nacimiento)} (${edad(p.fecha_nacimiento)} años)`);

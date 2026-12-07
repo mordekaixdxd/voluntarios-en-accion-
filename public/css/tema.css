@@ -1,0 +1,106 @@
+/* Colores de la página. Tailwind los lee desde estas variables (ver tailwind-config de cada página).
+   Modo claro: los colores originales de Stitch. Modo oscuro: se activa con la clase "oscuro" en <html>. */
+:root {
+  --c-background: 246 250 255;
+  --c-error: 186 26 26;
+  --c-error-container: 255 218 214;
+  --c-inverse-on-surface: 233 242 251;
+  --c-inverse-primary: 176 199 241;
+  --c-inverse-surface: 41 49 56;
+  --c-on-background: 20 29 35;
+  --c-on-error: 255 255 255;
+  --c-on-error-container: 147 0 10;
+  --c-on-primary: 255 255 255;
+  --c-on-primary-container: 135 158 198;
+  --c-on-primary-fixed: 0 27 60;
+  --c-on-primary-fixed-variant: 48 71 106;
+  --c-on-secondary: 255 255 255;
+  --c-on-secondary-container: 37 95 128;
+  --c-on-secondary-fixed: 0 30 46;
+  --c-on-secondary-fixed-variant: 6 76 107;
+  --c-on-surface: 20 29 35;
+  --c-on-surface-variant: 68 71 78;
+  --c-on-tertiary: 255 255 255;
+  --c-on-tertiary-container: 255 111 108;
+  --c-on-tertiary-fixed: 65 0 5;
+  --c-on-tertiary-fixed-variant: 147 0 24;
+  --c-outline: 116 119 127;
+  --c-outline-variant: 196 198 207;
+  --c-primary: 3 31 65;
+  --c-primary-container: 29 53 87;
+  --c-primary-fixed: 213 227 255;
+  --c-primary-fixed-dim: 176 199 241;
+  --c-secondary: 43 100 133;
+  --c-secondary-container: 163 216 254;
+  --c-secondary-fixed: 199 231 255;
+  --c-secondary-fixed-dim: 152 205 242;
+  --c-surface: 246 250 255;
+  --c-surface-bright: 246 250 255;
+  --c-surface-container: 230 239 248;
+  --c-surface-container-high: 224 233 242;
+  --c-surface-container-highest: 219 228 237;
+  --c-surface-container-low: 236 245 254;
+  --c-surface-container-lowest: 255 255 255;
+  --c-surface-dim: 210 219 228;
+  --c-surface-tint: 72 95 132;
+  --c-surface-variant: 219 228 237;
+  --c-tertiary: 72 0 6;
+  --c-tertiary-container: 112 0 15;
+  --c-tertiary-fixed: 255 218 215;
+  --c-tertiary-fixed-dim: 255 179 175;
+}
+
+html.oscuro {
+  color-scheme: dark;
+  --c-background: 15 20 26;
+  --c-error: 217 58 50;
+  --c-error-container: 122 23 16;
+  --c-inverse-on-surface: 44 49 55;
+  --c-inverse-primary: 3 31 65;
+  --c-inverse-surface: 223 227 234;
+  --c-on-background: 223 227 234;
+  --c-on-error: 255 255 255;
+  --c-on-error-container: 255 218 214;
+  --c-on-primary: 255 255 255;
+  --c-on-primary-container: 213 227 255;
+  --c-on-secondary: 255 255 255;
+  --c-on-secondary-container: 199 231 255;
+  --c-on-surface: 223 227 234;
+  --c-on-surface-variant: 196 198 207;
+  --c-on-tertiary: 255 255 255;
+  --c-on-tertiary-container: 255 218 215;
+  --c-outline: 142 144 153;
+  --c-outline-variant: 63 68 75;
+  --c-primary: 47 92 153;
+  --c-primary-container: 36 66 107;
+  --c-secondary: 79 156 204;
+  --c-secondary-container: 11 75 107;
+  --c-surface: 15 20 26;
+  --c-surface-bright: 53 58 64;
+  --c-surface-container: 27 33 40;
+  --c-surface-container-high: 37 43 50;
+  --c-surface-container-highest: 48 54 61;
+  --c-surface-container-low: 23 28 34;
+  --c-surface-container-lowest: 10 15 20;
+  --c-surface-dim: 15 20 26;
+  --c-surface-tint: 176 199 241;
+  --c-surface-variant: 58 64 72;
+  --c-tertiary: 196 38 46;
+  --c-tertiary-container: 147 0 24;
+}
+
+/* En oscuro, los textos de color necesitan un tono más claro para leerse sobre fondo oscuro */
+html.oscuro .text-primary { color: #a9c7ff; }
+html.oscuro .text-secondary { color: #8fcdf5; }
+html.oscuro .text-error { color: #ffb4ab; }
+html.oscuro .text-tertiary { color: #ffb3af; }
+html.oscuro .bg-white { background-color: rgb(var(--c-surface-container-low)); }
+html.oscuro img { filter: brightness(0.85); }
+
+/* Botón para cambiar de modo (lo agrega navegacion.js) */
+.boton-tema {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; border-radius: 9999px;
+  color: rgb(var(--c-on-surface));
+}
+.boton-tema:hover { background-color: rgb(var(--c-surface-container-high)); }
