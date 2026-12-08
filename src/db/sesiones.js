@@ -55,7 +55,11 @@ class AlmacenSesiones extends session.Store {
 
 // Crea la tabla de sesiones si no existe
 async function crearTablaSesiones() {
-  await pool.query(SQL_TABLA);
+  try {
+    await pool.query('SELECT 1 FROM sesion LIMIT 1');
+  } catch (error) {
+    await pool.query(SQL_TABLA);
+  }
 }
 
 module.exports = { AlmacenSesiones, crearTablaSesiones };

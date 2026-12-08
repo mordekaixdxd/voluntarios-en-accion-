@@ -135,7 +135,7 @@ app.listen(PUERTO, async () => {
   try {
     await probarMySQL();
     console.log('MySQL: conectado');
-    await crearTablaSesiones().catch(() => console.log('Sesiones: falta la tabla "sesion" (vuelve a ejecutar MySQL.sql)'));
+    await crearTablaSesiones().catch((error) => console.log('Sesiones: falta la tabla "sesion" (créala en Workbench).', error.message));
   } catch (error) {
     console.error('MySQL: NO conectado →', error.message);
   }
