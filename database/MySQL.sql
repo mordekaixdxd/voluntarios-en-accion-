@@ -4,6 +4,7 @@ CREATE DATABASE IF NOT EXISTS voluntariosEnAccion
 USE voluntariosEnAccion;
 
 SET FOREIGN_KEY_CHECKS = 0;
+<<<<<<< Updated upstream
 DROP TABLE IF EXISTS
     asistencia,
     postulacion,
@@ -22,6 +23,33 @@ DROP TABLE IF EXISTS
     sesion,
     -- las tablas de abajo no se utilizaran
     tarea_habilidad, campana, campana_habilidad, aviso, documento_organizacion, region;
+=======
+USE voluntariosEnAccion;
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+DROP TABLE IF EXISTS asistencia;
+DROP TABLE IF EXISTS postulacion;
+DROP TABLE IF EXISTS tarea;
+DROP TABLE IF EXISTS emergencia;
+DROP TABLE IF EXISTS clasificacion_emergencia;
+DROP TABLE IF EXISTS trabajador_organizacion;
+DROP TABLE IF EXISTS tipo_cargo;
+DROP TABLE IF EXISTS organizacion;
+DROP TABLE IF EXISTS ficha_medica;
+DROP TABLE IF EXISTS voluntario_habilidad;
+DROP TABLE IF EXISTS habilidad;
+DROP TABLE IF EXISTS voluntariado;
+DROP TABLE IF EXISTS usuario;
+DROP TABLE IF EXISTS comuna;
+DROP TABLE IF EXISTS tarea_habilidad;
+DROP TABLE IF EXISTS campana;
+DROP TABLE IF EXISTS campana_habilidad;
+DROP TABLE IF EXISTS aviso;
+DROP TABLE IF EXISTS documento_organizacion;
+-- Agrega aquí el resto de las tablas que tenías cortadas a la derecha (ej. "re...")
+
+>>>>>>> Stashed changes
 SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE comuna(
@@ -121,7 +149,7 @@ CREATE TABLE voluntario_habilidad(
     FOREIGN KEY (id_voluntario) REFERENCES voluntariado(id_voluntario) ON DELETE CASCADE,
     FOREIGN KEY (id_habilidad) REFERENCES habilidad(id_habilidad)
 );
---organizacion como entidad
+
 CREATE TABLE organizacion(
     id_organizacion     INT AUTO_INCREMENT PRIMARY KEY,
     rut                 VARCHAR(12) NOT NULL UNIQUE,
@@ -142,7 +170,7 @@ CREATE TABLE tipo_cargo(
     id_tipo_cargo               INT AUTO_INCREMENT PRIMARY KEY,
     nombre                      VARCHAR(100) NOT NULL UNIQUE,
     puede_publicar              BOOLEAN NOT NULL DEFAULT FALSE,
-    puede_gestionar             BOOLEAN NOT NULL DEFAULT FALSE,   --eliminar o aceptar
+    puede_gestionar             BOOLEAN NOT NULL DEFAULT FALSE,   
     puede_administrar_equipo    BOOLEAN NOT NULL DEFAULT FALSE
 );
 
