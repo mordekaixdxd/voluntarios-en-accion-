@@ -121,7 +121,7 @@ CREATE TABLE voluntario_habilidad(
     FOREIGN KEY (id_voluntario) REFERENCES voluntariado(id_voluntario) ON DELETE CASCADE,
     FOREIGN KEY (id_habilidad) REFERENCES habilidad(id_habilidad)
 );
---organizacion como entidad
+-- organizacion como entidad
 CREATE TABLE organizacion(
     id_organizacion     INT AUTO_INCREMENT PRIMARY KEY,
     rut                 VARCHAR(12) NOT NULL UNIQUE,
@@ -142,7 +142,7 @@ CREATE TABLE tipo_cargo(
     id_tipo_cargo               INT AUTO_INCREMENT PRIMARY KEY,
     nombre                      VARCHAR(100) NOT NULL UNIQUE,
     puede_publicar              BOOLEAN NOT NULL DEFAULT FALSE,
-    puede_gestionar             BOOLEAN NOT NULL DEFAULT FALSE,   --eliminar o aceptar
+    puede_gestionar             BOOLEAN NOT NULL DEFAULT FALSE,   -- eliminar o aceptar
     puede_administrar_equipo    BOOLEAN NOT NULL DEFAULT FALSE
 );
 
