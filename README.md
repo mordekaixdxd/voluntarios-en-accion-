@@ -5,6 +5,15 @@ Integrantes: Jhanpiero Alfaro y Jesús Cartes.
 
 Página web para conectar voluntarios con organizaciones (fundaciones, ONG, municipalidades y juntas de vecinos) cuando ocurre una emergencia. El piloto es solo para la Región Metropolitana.
 
+## Documentación
+
+En la carpeta `docs/`:
+
+- `Manual-de-usuario-Voluntarios-en-Accion.docx`: cómo usar la página (voluntarios, organizaciones y administrador), con capturas.
+- `Manual-de-despliegue-Voluntarios-en-Accion.docx`: cómo instalar, configurar y ejecutar.
+- `Guia-tecnica-Voluntarios-en-Accion.docx`: cómo funciona por dentro (MySQL, MongoDB, seguridad, rutas).
+- `Guia-resumida-Voluntarios-en-Accion.docx`: la misma guía en versión corta, con ejemplos simples de cada parte.
+
 ## Tecnologías
 
 - HTML, CSS (Tailwind) y JavaScript
