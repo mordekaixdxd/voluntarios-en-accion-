@@ -1,7 +1,11 @@
-// Datos para el equipo de una organización (solo LECTURA por ahora).
-//   GET /api/organizacion/panel                    → PanelOrganizacion.html
-//   GET /api/organizacion/emergencias/:id/gestion  → GestionEmergencia.html
-//   GET /api/organizacion/equipo                   → PublicarEmergencia.html (elegir encargado)
+// Rutas del equipo de una organización.
+//   GET  /api/organizacion/panel                          → PanelOrganizacion.html
+//   GET  /api/organizacion/emergencias/:id/gestion        → GestionEmergencia.html
+//   GET  /api/organizacion/equipo                         → lista del equipo (y quién puede ser encargado)
+//   POST /api/organizacion/emergencias                    → el Jefe crea una emergencia (borrador o a revisión)
+//   POST /api/organizacion/emergencias/:id/enviar-revision → el Jefe manda un borrador al encargado
+//   POST /api/organizacion/emergencias/:id/aprobar         → el encargado la revisa y la publica
+//   POST /api/organizacion/emergencias/:id/devolver        → el encargado la devuelve con un comentario
 // La organización SIEMPRE sale de la sesión: un trabajador solo ve lo de su organización.
 const express = require('express');
 const { param, body, validationResult } = require('express-validator');
@@ -10,6 +14,7 @@ const { respuestas, formularios, leerMongo } = require('../db/mongo');
 const { requiereSesion, requiereRol } = require('../middlewares/auth');
 const { registrarEvento } = require('../utils/auditoria');
 const { avisarEmergenciaCritica } = require('../utils/avisos');
+const { notificarTrabajador } = require('../utils/notificaciones');
 
 const router = express.Router();
 router.use('/organizacion', requiereSesion, requiereRol('organizacion'));
@@ -27,7 +32,7 @@ router.get('/organizacion/panel', async (req, res) => {
   const { id_organizacion: idOrg, id_trabajador_organizacion: idTrabajador } = req.session.usuario;
   try {
     const [[organizacion]] = await pool.query(
-      `SELECT o.nombre, o.razon_social, o.rut, o.tipo, o.telefono, o.direccion, o.estado_verificado,
+      `SELECT o.nombre, o.nombre_fantasia, o.razon_social, o.rut, o.tipo, o.telefono, o.direccion, o.estado_verificado,
               o.fecha_verificacion, co.nombre AS comuna
          FROM organizacion o JOIN comuna co ON co.id_comuna = o.id_comuna
         WHERE o.id_organizacion = ?`,
@@ -59,6 +64,7 @@ router.get('/organizacion/panel', async (req, res) => {
 
     const [emergencias] = await pool.query(
       `SELECT e.id_emergencia AS id, e.titulo, e.gravedad, e.estado, e.fecha_inicio, e.fecha_termino,
+              e.observacion_revision, (e.id_encargado = ?) AS soy_encargado,
               ce.nombre AS clasificacion, ce.icono, co.nombre AS comuna,
               CONCAT(t.nombres, ' ', t.apellido_paterno) AS encargado,
               (SELECT COALESCE(SUM(ta.cupos_requeridos), 0) FROM tarea ta WHERE ta.id_emergencia = e.id_emergencia) AS cupos,
@@ -71,8 +77,8 @@ router.get('/organizacion/panel', async (req, res) => {
          JOIN comuna co ON co.id_comuna = e.id_comuna
          JOIN trabajador_organizacion t ON t.id_trabajador_organizacion = e.id_encargado
         WHERE e.id_organizacion = ?
-        ORDER BY FIELD(e.estado, 'activa', 'borrador', 'cerrada'), FIELD(e.gravedad, 'critica', 'alta', 'media', 'baja'), e.fecha_inicio DESC`,
-      [idOrg]
+        ORDER BY FIELD(e.estado, 'revision', 'activa', 'borrador', 'cerrada'), FIELD(e.gravedad, 'critica', 'alta', 'media', 'baja'), e.fecha_inicio DESC`,
+      [idTrabajador, idOrg]
     );
 
     // Últimos postulantes pendientes de todas las emergencias de la organización
@@ -105,7 +111,7 @@ router.get('/organizacion/panel', async (req, res) => {
         }
       },
       kpis: { ...kpis, horas: Number(kpis.horas) },
-      emergencias: emergencias.map((e) => ({ ...e, cupos: Number(e.cupos) })),
+      emergencias: emergencias.map((e) => ({ ...e, cupos: Number(e.cupos), soy_encargado: !!e.soy_encargado })),
       postulantes: postulantes.map((p) => ({ ...p, habilidades: lista(p.habilidades) }))
     });
   } catch (error) {
@@ -123,6 +129,7 @@ router.get('/organizacion/emergencias/:id/gestion', param('id').isInt({ min: 1 }
     // La condición "id_organizacion = ?" impide ver emergencias de OTRA organización
     const [[emergencia]] = await pool.query(
       `SELECT e.id_emergencia AS id, e.titulo, e.gravedad, e.estado, e.descripcion, e.punto_encuentro,
+              e.observacion_revision, (e.id_encargado = ?) AS soy_encargado,
               e.fecha_inicio, e.fecha_termino, e.fecha_publicacion, ce.nombre AS clasificacion, ce.icono,
               co.nombre AS comuna, o.nombre AS organizacion,
               CONCAT(t.nombres, ' ', t.apellido_paterno) AS encargado, t.telefono AS telefono_encargado
@@ -132,7 +139,7 @@ router.get('/organizacion/emergencias/:id/gestion', param('id').isInt({ min: 1 }
          JOIN comuna co ON co.id_comuna = e.id_comuna
          JOIN trabajador_organizacion t ON t.id_trabajador_organizacion = e.id_encargado
         WHERE e.id_emergencia = ? AND e.id_organizacion = ?`,
-      [id, idOrg]
+      [req.session.usuario.id_trabajador_organizacion, id, idOrg]
     );
     if (!emergencia) {
       await registrarEvento('acceso_denegado', req.session.usuario, { ruta: req.originalUrl }, req.ip);
@@ -217,7 +224,10 @@ router.get('/organizacion/equipo', async (req, res) => {
   try {
     const [equipo] = await pool.query(
       `SELECT t.id_trabajador_organizacion AS id, CONCAT(t.nombres, ' ', t.apellido_paterno, ' ', t.apellido_materno) AS nombre,
-              t.telefono, c.nombre AS cargo, u.correo
+              t.rut, t.telefono, c.nombre AS cargo, c.puede_gestionar AS puede_revisar, u.correo,
+              (SELECT GROUP_CONCAT(h.nombre ORDER BY h.nombre SEPARATOR '|')
+                 FROM trabajador_habilidad th JOIN habilidad h ON h.id_habilidad = th.id_habilidad
+                WHERE th.id_trabajador_organizacion = t.id_trabajador_organizacion) AS habilidades
          FROM trabajador_organizacion t
          JOIN tipo_cargo c ON c.id_tipo_cargo = t.id_tipo_cargo
          JOIN usuario u    ON u.id_usuario = t.id_usuario
@@ -225,22 +235,31 @@ router.get('/organizacion/equipo', async (req, res) => {
         ORDER BY c.id_tipo_cargo, t.nombres`,
       [req.session.usuario.id_organizacion]
     );
-    res.json({ yo: req.session.usuario.id_trabajador_organizacion, equipo });
+    res.json({
+      yo: req.session.usuario.id_trabajador_organizacion,
+      equipo: equipo.map((t) => ({ ...t, puede_revisar: !!t.puede_revisar, habilidades: lista(t.habilidades) }))
+    });
   } catch (error) {
     console.error('Error en GET /api/organizacion/equipo:', error);
     res.status(500).json({ error: 'No se pudo cargar el equipo' });
   }
 });
 
-// ---------- T05: publicar emergencia o guardarla como borrador ----------
-//   POST /api/organizacion/emergencias              { ...datos, estado: 'activa' | 'borrador', tareas: [...] }
-//   POST /api/organizacion/emergencias/:id/publicar  (un borrador pasa a activa)
+// ---------- Crear emergencias y el filtro de revisión ----------
+// El Jefe crea la emergencia y elige al encargado. La emergencia queda "en revisión"
+// hasta que ese encargado la revisa y la publica (o la devuelve con un comentario).
 
-// Solo deja pasar a quien puede publicar emergencias
+// Solo deja pasar a quien puede crear emergencias (el Jefe)
 function puedePublicar(req, res, next) {
   if (req.session.usuario.permisos && req.session.usuario.permisos.publicar) return next();
   registrarEvento('acceso_denegado', req.session.usuario, { ruta: req.originalUrl }, req.ip);
-  res.status(403).json({ error: 'Tu cargo no permite publicar emergencias' });
+  res.status(403).json({ error: 'Solo el Jefe de la organización puede crear emergencias' });
+}
+
+// Avisa al encargado que tiene una emergencia por revisar
+async function avisarRevision(idEncargado, idEmergencia, titulo, nombreJefe) {
+  await notificarTrabajador(idEncargado, 'Emergencia por revisar',
+    `${nombreJefe} te asignó la emergencia "${titulo}". Revísala para publicarla.`, 'PanelOrganizacion.html');
 }
 
 // Revisa si la organización ya fue verificada
@@ -254,11 +273,11 @@ const aFechaMySQL = (valor) => String(valor).replace('T', ' ').slice(0, 16) + ':
 // Revisa que la fecha tenga el formato correcto
 const fechaValida = (valor) => /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(valor || ''));
 
-// Función para que la organización cree una emergencia (borrador o publicada)
+// Función para que el Jefe cree una emergencia (borrador o enviada a revisión)
 router.post(
   '/organizacion/emergencias',
   puedePublicar,
-  body('estado').isIn(['activa', 'borrador']),
+  body('estado').isIn(['revision', 'borrador']),
   body('titulo').trim().isLength({ min: 5, max: 100 }),
   body('id_clasificacion_emergencia').isInt({ min: 1 }).toInt(),
   body('gravedad').isIn(['critica', 'alta', 'media', 'baja']),
@@ -304,8 +323,8 @@ router.post(
     const datos = req.body;
     const { id_organizacion: idOrganizacion } = req.session.usuario;
 
-    if (datos.estado === 'activa') {
-      if (!datos.tareas.length) return res.status(400).json({ error: 'Para publicar, agrega al menos una tarea' });
+    if (datos.estado === 'revision') {
+      if (!datos.tareas.length) return res.status(400).json({ error: 'Para enviarla a revisión, agrega al menos una tarea' });
       if (!(await organizacionVerificada(idOrganizacion))) {
         return res.status(403).json({ error: 'Tu organización aún no está verificada. Puedes guardarla como borrador.' });
       }
@@ -315,19 +334,22 @@ router.post(
     try {
       conexion = await pool.getConnection();
 
-      // El encargado tiene que ser de ESTA organización
+      // El encargado tiene que ser de ESTA organización y poder revisar (Jefe o Administrador)
       const [[encargado]] = await conexion.query(
-        'SELECT id_trabajador_organizacion FROM trabajador_organizacion WHERE id_trabajador_organizacion = ? AND id_organizacion = ? AND activo = TRUE',
+        `SELECT t.id_trabajador_organizacion, c.puede_gestionar
+           FROM trabajador_organizacion t JOIN tipo_cargo c ON c.id_tipo_cargo = t.id_tipo_cargo
+          WHERE t.id_trabajador_organizacion = ? AND t.id_organizacion = ? AND t.activo = TRUE`,
         [datos.id_encargado, idOrganizacion]
       );
       if (!encargado) return res.status(400).json({ error: 'El encargado no pertenece a tu organización' });
+      if (!encargado.puede_gestionar) return res.status(400).json({ error: 'El encargado debe ser el Jefe o un Administrador' });
 
       await conexion.beginTransaction();
       const [emergencia] = await conexion.query(
-        `INSERT INTO emergencia (id_organizacion, id_encargado, titulo, id_clasificacion_emergencia, gravedad, id_comuna,
+        `INSERT INTO emergencia (id_organizacion, id_encargado, id_creador, titulo, id_clasificacion_emergencia, gravedad, id_comuna,
            punto_encuentro, fecha_inicio, fecha_termino, descripcion, estado)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [idOrganizacion, datos.id_encargado, datos.titulo, datos.id_clasificacion_emergencia, datos.gravedad, datos.id_comuna,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [idOrganizacion, datos.id_encargado, req.session.usuario.id_trabajador_organizacion, datos.titulo, datos.id_clasificacion_emergencia, datos.gravedad, datos.id_comuna,
           datos.punto_encuentro, aFechaMySQL(datos.fecha_inicio), aFechaMySQL(datos.fecha_termino), datos.descripcion, datos.estado]
       );
 
@@ -342,18 +364,19 @@ router.post(
       }
       await conexion.commit();
 
-      await registrarEvento('emergencia_' + (datos.estado === 'activa' ? 'publicada' : 'borrador'), req.session.usuario,
+      await registrarEvento('emergencia_' + datos.estado, req.session.usuario,
         { id_emergencia: emergencia.insertId, gravedad: datos.gravedad }, req.ip);
 
-      // Si es crítica y se publicó: correo a todos los voluntarios (sin hacer esperar la respuesta)
-      if (datos.estado === 'activa' && datos.gravedad === 'critica') {
-        avisarEmergenciaCritica(emergencia.insertId).catch((error) => console.error('Aviso de emergencia crítica:', error.message));
+      if (datos.estado === 'revision') {
+        await avisarRevision(datos.id_encargado, emergencia.insertId, datos.titulo, req.session.usuario.nombre);
       }
 
       res.status(201).json({
         id: emergencia.insertId,
         estado: datos.estado,
-        mensaje: datos.estado === 'activa' ? 'Emergencia publicada.' : 'Emergencia guardada como borrador.'
+        mensaje: datos.estado === 'revision'
+          ? 'Emergencia enviada a revisión. Se publicará cuando el encargado la apruebe.'
+          : 'Emergencia guardada como borrador.'
       });
     } catch (error) {
       if (conexion) await conexion.rollback().catch(() => {});
@@ -366,8 +389,8 @@ router.post(
   }
 );
 
-// Publica una emergencia que estaba en borrador
-router.post('/organizacion/emergencias/:id/publicar', puedePublicar, param('id').isInt({ min: 1 }).toInt(), async (req, res) => {
+// Función para que el Jefe envíe un borrador a revisión
+router.post('/organizacion/emergencias/:id/enviar-revision', puedePublicar, param('id').isInt({ min: 1 }).toInt(), async (req, res) => {
   if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Emergencia inválida' });
   const idOrganizacion = req.session.usuario.id_organizacion;
   try {
@@ -375,7 +398,7 @@ router.post('/organizacion/emergencias/:id/publicar', puedePublicar, param('id')
       return res.status(403).json({ error: 'Tu organización aún no está verificada' });
     }
     const [[emergencia]] = await pool.query(
-      `SELECT e.gravedad, e.fecha_termino > NOW() AS vigente,
+      `SELECT e.titulo, e.id_encargado, e.fecha_termino > NOW() AS vigente,
               (SELECT COUNT(*) FROM tarea t WHERE t.id_emergencia = e.id_emergencia) AS tareas
          FROM emergencia e WHERE e.id_emergencia = ? AND e.id_organizacion = ? AND e.estado = 'borrador'`,
       [req.params.id, idOrganizacion]
@@ -385,18 +408,85 @@ router.post('/organizacion/emergencias/:id/publicar', puedePublicar, param('id')
     if (!emergencia.vigente) return res.status(400).json({ error: 'La fecha de término ya pasó' });
 
     await pool.query(
-      "UPDATE emergencia SET estado = 'activa', fecha_publicacion = NOW() WHERE id_emergencia = ? AND id_organizacion = ?",
+      "UPDATE emergencia SET estado = 'revision', observacion_revision = NULL WHERE id_emergencia = ? AND id_organizacion = ?",
       [req.params.id, idOrganizacion]
     );
-    await registrarEvento('emergencia_publicada', req.session.usuario, { id_emergencia: req.params.id, gravedad: emergencia.gravedad }, req.ip);
+    await registrarEvento('emergencia_revision', req.session.usuario, { id_emergencia: req.params.id }, req.ip);
+    await avisarRevision(emergencia.id_encargado, req.params.id, emergencia.titulo, req.session.usuario.nombre);
+    res.json({ ok: true, mensaje: 'Emergencia enviada a revisión.' });
+  } catch (error) {
+    console.error('Error en POST /api/organizacion/emergencias/:id/enviar-revision:', error);
+    res.status(500).json({ error: 'No se pudo enviar a revisión' });
+  }
+});
+
+// Busca una emergencia en revisión que le toca revisar a este trabajador
+async function emergenciaPorRevisar(idEmergencia, usuario) {
+  const [[emergencia]] = await pool.query(
+    `SELECT e.titulo, e.gravedad, e.id_creador, e.fecha_termino > NOW() AS vigente
+       FROM emergencia e
+      WHERE e.id_emergencia = ? AND e.id_organizacion = ? AND e.estado = 'revision' AND e.id_encargado = ?`,
+    [idEmergencia, usuario.id_organizacion, usuario.id_trabajador_organizacion]
+  );
+  return emergencia;
+}
+
+// Función para que el encargado apruebe la emergencia: queda publicada
+router.post('/organizacion/emergencias/:id/aprobar', param('id').isInt({ min: 1 }).toInt(), async (req, res) => {
+  if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Emergencia inválida' });
+  const usuario = req.session.usuario;
+  try {
+    const emergencia = await emergenciaPorRevisar(req.params.id, usuario);
+    if (!emergencia) return res.status(404).json({ error: 'No tienes esta emergencia por revisar' });
+    if (!emergencia.vigente) return res.status(400).json({ error: 'La fecha de término ya pasó: devuélvela para corregirla' });
+    if (!(await organizacionVerificada(usuario.id_organizacion))) {
+      return res.status(403).json({ error: 'Tu organización aún no está verificada' });
+    }
+
+    await pool.query(
+      "UPDATE emergencia SET estado = 'activa', observacion_revision = NULL, fecha_publicacion = NOW() WHERE id_emergencia = ?",
+      [req.params.id]
+    );
+    await registrarEvento('emergencia_publicada', usuario, { id_emergencia: req.params.id, gravedad: emergencia.gravedad }, req.ip);
+    await notificarTrabajador(emergencia.id_creador, 'Emergencia publicada',
+      `${usuario.nombre} revisó y publicó "${emergencia.titulo}".`, `GestionEmergencia.html?id=${req.params.id}`);
+
+    // Si es crítica: correo a todos los voluntarios (sin hacer esperar la respuesta)
     if (emergencia.gravedad === 'critica') {
       avisarEmergenciaCritica(req.params.id).catch((error) => console.error('Aviso de emergencia crítica:', error.message));
     }
-    res.json({ ok: true, mensaje: 'Emergencia publicada.' });
+    res.json({ ok: true, mensaje: 'Emergencia publicada. Los voluntarios ya pueden verla.' });
   } catch (error) {
-    console.error('Error en POST /api/organizacion/emergencias/:id/publicar:', error);
+    console.error('Error en POST /api/organizacion/emergencias/:id/aprobar:', error);
     res.status(500).json({ error: 'No se pudo publicar la emergencia' });
   }
 });
+
+// Función para que el encargado devuelva la emergencia al Jefe con un comentario
+router.post(
+  '/organizacion/emergencias/:id/devolver',
+  param('id').isInt({ min: 1 }).toInt(),
+  body('comentario').isString().trim().isLength({ min: 5, max: 300 }),
+  async (req, res) => {
+    if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Escribe qué hay que corregir (entre 5 y 300 caracteres)' });
+    const usuario = req.session.usuario;
+    try {
+      const emergencia = await emergenciaPorRevisar(req.params.id, usuario);
+      if (!emergencia) return res.status(404).json({ error: 'No tienes esta emergencia por revisar' });
+
+      await pool.query(
+        "UPDATE emergencia SET estado = 'borrador', observacion_revision = ? WHERE id_emergencia = ?",
+        [req.body.comentario, req.params.id]
+      );
+      await registrarEvento('emergencia_devuelta', usuario, { id_emergencia: req.params.id }, req.ip);
+      await notificarTrabajador(emergencia.id_creador, 'Emergencia devuelta',
+        `${usuario.nombre} devolvió "${emergencia.titulo}": ${req.body.comentario}`, 'PanelOrganizacion.html');
+      res.json({ ok: true, mensaje: 'Emergencia devuelta al Jefe con tu comentario.' });
+    } catch (error) {
+      console.error('Error en POST /api/organizacion/emergencias/:id/devolver:', error);
+      res.status(500).json({ error: 'No se pudo devolver la emergencia' });
+    }
+  }
+);
 
 module.exports = router;

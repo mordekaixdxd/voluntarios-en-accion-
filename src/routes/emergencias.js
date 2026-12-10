@@ -96,7 +96,7 @@ router.get('/emergencias/:id', param('id').isInt({ min: 1 }).toInt(), async (req
 
     // Un miembro de la organización dueña puede ver también borradores y cerradas
     const esDeMiOrganizacion = sesion && sesion.rol === 'organizacion' && e && sesion.id_organizacion === e.id_organizacion;
-    const publica = e && e.estado !== 'borrador' && e.estado_verificado === 'verificado';
+    const publica = e && ['activa', 'cerrada'].includes(e.estado) && e.estado_verificado === 'verificado';
     if (!e || (!publica && !esDeMiOrganizacion)) {
       return res.status(404).json({ error: 'Emergencia no encontrada' });
     }

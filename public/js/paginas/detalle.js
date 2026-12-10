@@ -1,21 +1,28 @@
 // Página del detalle de una emergencia (para los voluntarios)
 (function () {
-  const { api, esc, rellenar, gravedad, iconoHabilidad, porcentaje, fecha, fechaCorta, hora, rango, hace, parametro, mensaje, estadoPostulacion } = VA;
+  const { api, enviar, esc, rellenar, gravedad, iconoHabilidad, porcentaje, fecha, fechaCorta, hora, rango, hace, parametro, mensaje, estadoPostulacion } = VA;
 
   const listaTareas = document.getElementById('lista-tareas');
   const modal = document.getElementById('modal-postulacion');
 
   const ESTADO_EMERGENCIA = { activa: 'En curso', borrador: 'Borrador', cerrada: 'Cerrada' };
+  let datos = null;
+  let tareaElegida = null;
   let sesion = null;
   try { sesion = JSON.parse(localStorage.getItem('emergencias_chile_session') || 'null'); } catch (e) {}
 
   // Botón de cada tarea (postular o ver el estado de la postulación)
   function botonTarea(t) {
     const libres = t.cupos - t.ocupados;
-    if (t.mi_estado) {
+    if (t.mi_estado && t.mi_estado !== 'cancelada') {
       const est = estadoPostulacion(t.mi_estado);
       return `<span class="w-full sm:w-auto px-space-lg py-2.5 ${est.clases} font-label-lg text-label-lg rounded-lg flex items-center justify-center gap-space-xs">
                 <span class="material-symbols-outlined text-[20px]">${est.icono}</span>Tu postulación: ${est.etiqueta}</span>`;
+    }
+    const terminada = VA.aFecha(t.horario_termino) && VA.aFecha(t.horario_termino) < new Date();
+    if (terminada) {
+      return `<span class="w-full sm:w-auto px-space-lg py-2.5 bg-surface-container-high text-outline font-label-lg text-label-lg rounded-lg flex items-center justify-center gap-space-xs">
+                <span class="material-symbols-outlined text-[20px]">event_busy</span>Tarea finalizada</span>`;
     }
     if (libres <= 0) {
       return `<button class="w-full sm:w-auto px-space-lg py-2.5 bg-surface-container-high text-outline font-label-lg text-label-lg rounded-lg cursor-not-allowed flex items-center justify-center gap-space-xs" type="button" disabled>
@@ -83,7 +90,6 @@
       mensaje(listaTareas, 'Falta el número de la emergencia. Vuelve a Explorar Emergencias.', 'error');
       return;
     }
-    let datos;
     try {
       datos = await api('/api/emergencias/' + id);
     } catch (error) {
@@ -143,29 +149,116 @@
       ? datos.tareas.map(tarjetaTarea).join('')
       : '<p class="text-on-surface-variant">Esta emergencia todavía no tiene tareas.</p>';
 
-    listaTareas.addEventListener('click', (ev) => {
-      const boton = ev.target.closest('[data-postular]');
-      if (!boton || !modal) return;
-      if (!sesion) { location.href = 'InicioSesion.html'; return; }
-      const t = datos.tareas.find((x) => String(x.id) === boton.getAttribute('data-postular'));
-      rellenar(modal, {
-        modal_tarea: 'Tarea: ' + t.titulo,
-        modal_tarea_nombre: t.titulo,
-        modal_lugar: `${e.punto_encuentro} (${e.comuna})`,
-        modal_turno: `${fecha(t.horario_inicio)}, ${hora(t.horario_inicio)} a ${hora(t.horario_termino)} hrs`
-      });
-      modal.classList.remove('hidden');
+  }
+
+  const cajaPreguntas = document.getElementById('preguntas-formulario');
+  const cajaError = document.getElementById('error-postulacion');
+  const botonConfirmar = document.getElementById('btn-confirmar-modal');
+
+  // Arma el campo de cada pregunta extra de la emergencia
+  function campoPregunta(p) {
+    const obligatoria = p.obligatoria ? ' <span class="text-error">*</span>' : '';
+    const titulo = `<span class="font-label-md text-label-md text-on-surface font-semibold">${esc(p.texto)}${obligatoria}</span>`;
+    let campo;
+    if (p.tipo === 'si_no') {
+      campo = ['Sí', 'No'].map((op) => `
+        <label class="flex items-center gap-1 cursor-pointer">
+          <input type="radio" name="pregunta-${esc(p.clave)}" value="${op}" data-clave="${esc(p.clave)}" class="text-primary focus:ring-primary"> ${op}
+        </label>`).join('');
+      campo = `<div class="flex gap-space-md">${campo}</div>`;
+    } else if (p.tipo === 'opcion') {
+      campo = `<select data-clave="${esc(p.clave)}" class="rounded-lg border-outline-variant bg-surface-container-lowest text-on-surface">
+        <option value="">Elige una opción</option>${(p.opciones || []).map((op) => `<option>${esc(op)}</option>`).join('')}</select>`;
+    } else {
+      campo = `<input type="text" maxlength="300" data-clave="${esc(p.clave)}" class="rounded-lg border-outline-variant bg-surface-container-lowest text-on-surface" placeholder="Escribe tu respuesta">`;
+    }
+    return `<div class="flex flex-col gap-1">${titulo}${campo}</div>`;
+  }
+
+  // Lee lo que el voluntario respondió en las preguntas
+  function leerRespuestas() {
+    const respuestas = {};
+    cajaPreguntas.querySelectorAll('[data-clave]').forEach((campo) => {
+      if (campo.type === 'radio') {
+        if (campo.checked) respuestas[campo.dataset.clave] = campo.value;
+      } else if (campo.value.trim()) {
+        respuestas[campo.dataset.clave] = campo.value.trim();
+      }
     });
+    return respuestas;
+  }
+
+  // Muestra u oculta el error dentro de la ventana
+  function mostrarError(texto) {
+    cajaError.textContent = texto || '';
+    cajaError.classList.toggle('hidden', !texto);
+  }
+
+  // Abre la ventana para postular a una tarea
+  function abrirPostulacion(idTarea) {
+    if (!sesion) { location.href = 'InicioSesion.html'; return; }
+    const e = datos.emergencia;
+    tareaElegida = datos.tareas.find((x) => String(x.id) === String(idTarea));
+    if (!tareaElegida) return;
+    rellenar(modal, {
+      modal_tarea: 'Tarea: ' + tareaElegida.titulo,
+      modal_tarea_nombre: tareaElegida.titulo,
+      modal_lugar: `${e.punto_encuentro} (${e.comuna})`,
+      modal_turno: `${fecha(tareaElegida.horario_inicio)}, ${hora(tareaElegida.horario_inicio)} a ${hora(tareaElegida.horario_termino)} hrs`
+    });
+    const preguntas = datos.preguntas || [];
+    cajaPreguntas.innerHTML = preguntas.length
+      ? '<span class="font-label-md text-label-md text-primary font-semibold">Preguntas de la organización</span>' + preguntas.map(campoPregunta).join('')
+      : '';
+    cajaPreguntas.classList.toggle('hidden', !preguntas.length);
+    mostrarError('');
+    botonConfirmar.disabled = false;
+    modal.classList.remove('hidden');
+  }
+
+  // Envía la postulación al servidor
+  async function confirmarPostulacion() {
+    if (!tareaElegida) return;
+    const respuestas = leerRespuestas();
+    const falta = (datos.preguntas || []).find((p) => p.obligatoria && !respuestas[p.clave]);
+    if (falta) { mostrarError(`Responde la pregunta: "${falta.texto}"`); return; }
+
+    botonConfirmar.disabled = true;
+    botonConfirmar.querySelector('span').textContent = 'Enviando...';
+    try {
+      const resultado = await enviar('/api/voluntario/postulaciones', { id_tarea: tareaElegida.id, respuestas });
+      cerrar();
+      rellenar(document, {
+        toast_titulo: '¡Postulación enviada!',
+        toast_texto: resultado.mensaje + ' Puedes ver su estado en Mis emergencias.'
+      });
+      document.getElementById('toast-feedback').classList.remove('hidden');
+      await cargar();
+    } catch (error) {
+      mostrarError(error.message);
+    } finally {
+      botonConfirmar.disabled = false;
+      botonConfirmar.querySelector('span').textContent = 'Confirmar Postulación';
+    }
+  }
+
+  // Cierra la ventana emergente
+  function cerrar() {
+    modal.classList.add('hidden');
+    tareaElegida = null;
   }
 
   if (modal) {
-    // Cierra la ventana emergente
-    const cerrar = () => modal.classList.add('hidden');
-    ['btn-cerrar-modal', 'btn-cancelar-modal', 'btn-confirmar-modal'].forEach((id) => {
+    ['btn-cerrar-modal', 'btn-cancelar-modal'].forEach((id) => {
       const b = document.getElementById(id);
       if (b) b.addEventListener('click', cerrar);
     });
     modal.addEventListener('click', (ev) => { if (ev.target === modal) cerrar(); });
+    botonConfirmar.addEventListener('click', confirmarPostulacion);
+    listaTareas.addEventListener('click', (ev) => {
+      const boton = ev.target.closest('[data-postular]');
+      if (boton && datos) abrirPostulacion(boton.getAttribute('data-postular'));
+    });
   }
   const cerrarToast = document.getElementById('btn-cerrar-toast');
   if (cerrarToast) cerrarToast.addEventListener('click', () => document.getElementById('toast-feedback').classList.add('hidden'));

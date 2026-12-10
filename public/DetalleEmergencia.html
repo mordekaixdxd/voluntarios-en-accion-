@@ -221,14 +221,16 @@
 <div class="flex flex-col gap-space-sm font-body-md text-body-md text-on-surface-variant">
 <p>Estás por postular a <strong data-campo="modal_tarea_nombre">—</strong> en <strong data-campo="modal_lugar">—</strong>, turno <span data-campo="modal_turno">—</span>.</p>
 <div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-space-xs">
-<span class="font-label-md text-label-md text-primary font-semibold">Compromisos del brigadista:</span>
+<span class="font-label-md text-label-md text-primary font-semibold">Compromisos del voluntario:</span>
 <ul class="list-disc list-inside text-label-md text-on-surface-variant flex flex-col gap-1">
 <li>Llegar con 15 minutos de anticipación al Punto de Encuentro.</li>
-<li>Portar Cédula de Identidad y calzado con suela reforzada.</li>
-<li>Seguir estrictamente las directrices del personal de enlace.</li>
+<li>Llevar tu cédula de identidad y ropa adecuada para la tarea.</li>
+<li>Seguir las instrucciones del encargado de la organización.</li>
 </ul>
 </div>
 </div>
+<div class="hidden flex flex-col gap-space-sm" id="preguntas-formulario"></div>
+<p class="hidden font-label-md text-label-md text-error bg-error-container/40 rounded p-space-sm" id="error-postulacion" role="alert"></p>
 <div class="flex items-center gap-space-sm pt-space-xs">
 <button class="flex-1 py-2.5 px-space-md bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-lg text-label-lg rounded-lg transition-colors" id="btn-cancelar-modal" type="button">
           Cancelar
@@ -243,8 +245,8 @@
 <div class="flex items-start gap-space-sm">
 <span class="material-symbols-outlined text-secondary text-[28px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
 <div class="flex flex-col">
-<span class="font-title-md text-title-md font-bold text-primary">¡Postulación Enviada con Éxito!</span>
-<p class="font-body-md text-body-md text-on-surface-variant">Se te ha asignado el código temporal <strong>#COR-881</strong>. La encargada Daniela Morales revisará tu credencial en breve.</p>
+<span class="font-title-md text-title-md font-bold text-primary"> <span data-campo="toast_titulo">¡Postulación enviada!</span></span>
+<p class="font-body-md text-body-md text-on-surface-variant" data-campo="toast_texto">La organización revisará tu postulación. Puedes ver su estado en Mis emergencias.</p>
 </div>
 <button class="text-outline hover:text-on-surface ml-auto" id="btn-cerrar-toast">
 <span class="material-symbols-outlined text-[20px]">close</span>

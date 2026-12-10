@@ -2,7 +2,7 @@
 const { rutValido, darFormatoRut, separarNombre, leerCampo, mostrarMensaje, enviarDatos } = Registro;
 
 const formularioOrganizacion = document.getElementById('form-registro-organizacion');
-const TOTAL_PASOS = 6;
+const TOTAL_PASOS = 5;
 
 let pasoActual = 1;
 
@@ -21,23 +21,22 @@ function revisarPaso(numero) {
       if (!leerCampo('razon-social')) return { campo: 'razon-social', texto: 'Falta la razón social.' };
       if (!leerCampo('nombre-organizacion')) return { campo: 'nombre-organizacion', texto: 'Falta el nombre de la organización.' };
       if (!rutValido(leerCampo('rut'))) return { campo: 'rut', texto: 'El RUT de la organización no es válido.' };
-      if (leerCampo('descripcion').length < 20) return { campo: 'descripcion', texto: 'La descripción debe tener al menos 20 caracteres.' };
       return null;
     case 3:
       if (!leerCampo('comuna')) return { campo: 'comuna', texto: 'Elige la comuna de la sede.' };
       if (!leerCampo('direccion')) return { campo: 'direccion', texto: 'Falta la dirección.' };
-      if (leerCampo('telefono').replace(/[^0-9]/g, '').length < 8) return { campo: 'telefono', texto: 'El teléfono no es válido.' };
+      if (leerCampo('telefono').replace(/[^0-9]/g, '').length < 8) return { campo: 'telefono', texto: 'El número de celular no es válido.' };
       return null;
     case 4:
       if (!separarNombre(leerCampo('representante-nombre'))) return { campo: 'representante-nombre', texto: 'Escribe nombre y apellidos del representante.' };
       if (!rutValido(leerCampo('representante-rut'))) return { campo: 'representante-rut', texto: 'El RUT del representante no es válido.' };
       return null;
     default:
-      return null; // el paso 5 es opcional
+      return null; // el paso 5 es la confirmación
   }
 }
 
-// Primer paso que todavía tiene errores (si todos están bien, devuelve 6)
+// Primer paso que todavía tiene errores (si todos están bien, devuelve 5)
 function primerPasoIncompleto() {
   for (let n = 1; n < TOTAL_PASOS; n++) {
     if (revisarPaso(n)) return n;
@@ -192,8 +191,8 @@ async function enviarRegistroOrganizacion(evento) {
     tipo: leerCampo('tipo'),
     razon_social: leerCampo('razon-social'),
     nombre: leerCampo('nombre-organizacion'),
+    nombre_fantasia: leerCampo('nombre-fantasia'),
     rut: leerCampo('rut'),
-    descripcion: leerCampo('descripcion'),
     id_comuna: Number(leerCampo('comuna')),
     direccion: leerCampo('direccion'),
     telefono: leerCampo('telefono'),

@@ -46,8 +46,8 @@
     const aviso = document.getElementById('aviso-publicacion');
     if (aviso) {
       aviso.textContent = nivel === 'critica'
-        ? 'Es CRÍTICA: al publicarla se enviará un correo a todos los voluntarios registrados.'
-        : 'Se publicará para todos los voluntarios de la Región Metropolitana.';
+        ? 'Es CRÍTICA: cuando el encargado la apruebe, se enviará un correo a todos los voluntarios.'
+        : 'Pasará a revisión: se publica cuando el encargado elegido la apruebe.';
     }
   }
 
@@ -166,20 +166,17 @@
     };
 
     if (!datos.gravedad) return mostrarMensaje('Elige el nivel de gravedad.', true);
-    if (estado === 'activa' && !datos.tareas.length) return mostrarMensaje('Agrega al menos una tarea para publicar.', true);
-    if (estado === 'activa' && !organizacionVerificada) {
+    if (!datos.id_encargado) return mostrarMensaje('Elige al encargado que revisará la emergencia.', true);
+    if (estado === 'revision' && !datos.tareas.length) return mostrarMensaje('Agrega al menos una tarea para enviarla a revisión.', true);
+    if (estado === 'revision' && !organizacionVerificada) {
       return mostrarMensaje('Tu organización aún no está verificada: por ahora solo puedes guardar borradores.', true);
     }
-    if (estado === 'activa' && datos.gravedad === 'critica' &&
-        !window.confirm('Es una emergencia CRÍTICA: se enviará un correo a todos los voluntarios. ¿Publicar ahora?')) {
-      return;
-    }
 
-    const boton = estado === 'activa' ? botonPublicar : botonBorrador;
+    const boton = estado === 'revision' ? botonPublicar : botonBorrador;
     const textoOriginal = boton.innerHTML;
     botonPublicar.disabled = true;
     botonBorrador.disabled = true;
-    boton.textContent = estado === 'activa' ? 'Publicando...' : 'Guardando...';
+    boton.textContent = estado === 'revision' ? 'Enviando...' : 'Guardando...';
 
     try {
       const respuesta = await fetch('/api/organizacion/emergencias', {
@@ -211,7 +208,7 @@
         estado_org: organizacionVerificada ? 'Organización verificada' : 'Verificación pendiente: solo borradores'
       });
       if (!panel.miembro.permisos.publicar) {
-        mostrarMensaje('Tu cargo no permite publicar emergencias. Pídeselo al Jefe o a un Coordinador.', true);
+        mostrarMensaje('Tu cargo no permite publicar emergencias. Solo el Jefe de la organización puede crear emergencias.', true);
         botonPublicar.disabled = true;
         botonBorrador.disabled = true;
       }
@@ -250,7 +247,7 @@
 
   formulario.addEventListener('submit', (evento) => {
     evento.preventDefault();
-    guardar('activa');
+    guardar('revision');
   });
   botonBorrador.addEventListener('click', () => guardar('borrador'));
 

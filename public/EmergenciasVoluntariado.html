@@ -248,6 +248,7 @@
 </div>
 <!-- Formulario de Registro de Salida -->
 <form class="flex flex-col gap-space-sm" id="checkout-form">
+<p class="hidden font-label-md text-label-md text-error bg-error-container/40 rounded p-space-sm" id="error-salida" role="alert"></p>
 <div class="flex flex-col gap-1">
 <label class="font-label-md text-label-md text-primary font-semibold flex items-center justify-between" for="volunteer-notes">
 <span>Bitácora &amp; Observaciones del Voluntario</span>
@@ -257,15 +258,15 @@
 </div>
 <div class="bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
 <div class="flex items-center gap-2">
-<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary accent-primary cursor-pointer" id="cert-check" type="checkbox"/>
+<input class="w-4 h-4 rounded text-primary focus:ring-primary accent-primary cursor-pointer" id="cert-check" type="checkbox"/>
 <label class="font-label-sm text-label-sm text-on-surface cursor-pointer select-none" for="cert-check">
-                  Confirmo cumplimiento íntegro del turno y protocolo SVB
+                  Confirmo que terminé mi turno
                 </label>
 </div>
 </div>
 <button class="w-full h-12 bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold rounded-lg transition-colors flex items-center justify-center gap-space-xs shadow-md mt-1" id="checkout-btn" type="submit">
 <span class="material-symbols-outlined text-[20px]">logout</span>
-<span>Registrar Salida y Certificar Turno</span>
+<span><span id="texto-salida">Registrar salida</span></span>
 </button>
 </form>
 <div class="hidden p-space-sm rounded-lg bg-surface-container font-label-md text-label-md text-primary flex items-center gap-2" id="checkout-status">

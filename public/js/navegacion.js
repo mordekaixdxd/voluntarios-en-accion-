@@ -10,13 +10,14 @@
     'portal-publico': 'InicioSesion.html',
     'registro-brigadista': 'RegistroVoluntario.html',
     'acceso-coordinacion': 'InicioSesion.html',
-    'verificar-organizaciones': 'AdminOrganizaciones.html'
+    'verificar-organizaciones': 'AdminOrganizaciones.html',
+    'equipo-organizacion': 'EquipoOrganizacion.html'
   };
 
-  var MENU_INTERNO = ['explorar-emergencias', 'mis-emergencias', 'panel-organizacion', 'publicar-emergencia', 'verificar-organizaciones'];
+  var MENU_INTERNO = ['explorar-emergencias', 'mis-emergencias', 'panel-organizacion', 'publicar-emergencia', 'verificar-organizaciones', 'equipo-organizacion'];
   var MENU_POR_ROL = {
     voluntario: ['explorar-emergencias', 'mis-emergencias'],
-    organizacion: ['explorar-emergencias', 'panel-organizacion', 'publicar-emergencia'],
+    organizacion: ['explorar-emergencias', 'panel-organizacion', 'publicar-emergencia', 'equipo-organizacion'],
     admin: ['verificar-organizaciones', 'explorar-emergencias']
   };
 
@@ -32,7 +33,8 @@
     'InicioSesion.html': 'portal-publico',
     'RegistroVoluntario.html': 'registro-brigadista',
     'RegistroOrganizacion.html': 'registro-brigadista',
-    'AdminOrganizaciones.html': 'verificar-organizaciones'
+    'AdminOrganizaciones.html': 'verificar-organizaciones',
+    'EquipoOrganizacion.html': 'equipo-organizacion'
   };
 
   // Lee quién inició sesión
@@ -46,6 +48,26 @@
 
   var pagina = decodeURIComponent(location.pathname.split('/').pop() || 'index.html');
   var sesion = leerSesion();
+
+  // Agrega el enlace "Equipo" al menú de la organización (copiando el estilo de los otros enlaces)
+  if (sesion && sesion.rol === 'organizacion') {
+    document.querySelectorAll('nav[data-active-classes]').forEach(function (nav) {
+      var modelo = nav.querySelector('a[data-path="panel-organizacion"]');
+      if (!modelo || nav.querySelector('a[data-path="equipo-organizacion"]')) return;
+      var enlace = modelo.cloneNode(true);
+      enlace.setAttribute('data-path', 'equipo-organizacion');
+      enlace.removeAttribute('aria-current');
+      var icono = enlace.querySelector('.material-symbols-outlined');
+      if (icono) {
+        icono.textContent = 'groups';
+        Array.prototype.slice.call(enlace.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+        enlace.appendChild(document.createTextNode(' Equipo'));
+      } else {
+        enlace.textContent = 'Equipo';
+      }
+      modelo.parentNode.appendChild(enlace);
+    });
+  }
 
   document.querySelectorAll('nav[data-active-classes]').forEach(function (nav) {
     var claseActiva = nav.getAttribute('data-active-classes');
@@ -73,6 +95,11 @@
       if (sesion && MENU_POR_ROL[sesion.rol] &&
           MENU_INTERNO.indexOf(ruta) !== -1 &&
           MENU_POR_ROL[sesion.rol].indexOf(ruta) === -1) {
+        a.style.display = 'none';
+      }
+      if (ruta === 'publicar-emergencia' && !a.querySelector('*')) a.textContent = 'Crear emergencia';
+      // Solo el Jefe crea emergencias
+      if (ruta === 'publicar-emergencia' && sesion && sesion.rol === 'organizacion' && sesion.cargo && sesion.cargo !== 'Jefe') {
         a.style.display = 'none';
       }
     });
@@ -165,5 +192,90 @@
     });
     dibujarIcono();
     zonaDerecha.insertBefore(botonTema, zonaDerecha.firstChild);
+  }
+
+  // ---------- Campana de notificaciones ----------
+  if (sesion && zonaDerecha) {
+    var campana = Array.prototype.find.call(document.querySelectorAll('header button'), function (b) {
+      return /notifications/.test(b.textContent);
+    });
+    if (!campana) {
+      campana = document.createElement('button');
+      campana.type = 'button';
+      campana.className = 'relative p-2 rounded-full hover:bg-surface-container-high transition-colors text-on-surface';
+      campana.innerHTML = '<span class="material-symbols-outlined text-[24px]">notifications</span>';
+      zonaDerecha.insertBefore(campana, zonaDerecha.firstChild);
+    }
+    campana.classList.add('relative');
+    campana.setAttribute('aria-label', 'Notificaciones');
+    campana.title = 'Notificaciones';
+    Array.prototype.forEach.call(campana.querySelectorAll('span:not(.material-symbols-outlined)'), function (n) { n.remove(); });
+
+    var contador = document.createElement('span');
+    contador.className = 'hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[11px] font-bold leading-[18px] text-center';
+    campana.appendChild(contador);
+
+    var panel = document.createElement('div');
+    panel.className = 'hidden fixed right-3 top-16 z-[60] w-[min(380px,calc(100vw-24px))] max-h-[70vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface shadow-xl';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Notificaciones');
+    document.body.appendChild(panel);
+
+    var limpiar = function (texto) {
+      var div = document.createElement('div');
+      div.textContent = texto == null ? '' : String(texto);
+      return div.innerHTML;
+    };
+
+    // Dice hace cuánto llegó la notificación
+    var haceCuanto = function (fecha) {
+      var minutos = Math.round((Date.now() - new Date(String(fecha).replace(' ', 'T')).getTime()) / 60000);
+      if (minutos < 1) return 'recién';
+      if (minutos < 60) return 'hace ' + minutos + ' min';
+      if (minutos < 1440) return 'hace ' + Math.round(minutos / 60) + ' h';
+      return 'hace ' + Math.round(minutos / 1440) + ' d';
+    };
+
+    // Dibuja la lista de notificaciones dentro del panel
+    var dibujarNotificaciones = function (datos) {
+      var lista = datos.notificaciones || [];
+      contador.textContent = datos.sin_leer > 9 ? '9+' : String(datos.sin_leer || '');
+      contador.classList.toggle('hidden', !datos.sin_leer);
+      panel.innerHTML = '<div class="sticky top-0 bg-surface-container-lowest px-4 py-3 border-b border-outline-variant font-semibold">Notificaciones</div>' +
+        (lista.length ? lista.map(function (n) {
+          var etiqueta = n.enlace ? 'a href="' + limpiar(n.enlace) + '"' : 'div';
+          return '<' + etiqueta + ' class="block px-4 py-3 border-b border-outline-variant/60 hover:bg-surface-container-low ' + (n.leida ? '' : 'bg-primary/5') + '">' +
+            '<div class="flex items-start gap-2">' + (n.leida ? '' : '<span class="mt-1.5 h-2 w-2 rounded-full bg-error shrink-0"></span>') +
+            '<div><p class="text-sm font-semibold">' + limpiar(n.titulo) + '</p>' +
+            '<p class="text-sm text-on-surface-variant">' + limpiar(n.mensaje) + '</p>' +
+            '<p class="text-xs text-outline mt-1">' + haceCuanto(n.fecha) + '</p></div></div></' + etiqueta.split(' ')[0] + '>';
+        }).join('') : '<p class="px-4 py-6 text-sm text-on-surface-variant text-center">No tienes notificaciones.</p>');
+    };
+
+    // Pide las notificaciones al servidor
+    var cargarNotificaciones = function () {
+      return fetch('/api/notificaciones', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (datos) { if (datos) dibujarNotificaciones(datos); })
+        .catch(function () {});
+    };
+
+    campana.addEventListener('click', function (evento) {
+      evento.stopPropagation();
+      var abrir = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !abrir);
+      if (abrir && !contador.classList.contains('hidden')) {
+        fetch('/api/notificaciones/leidas', { method: 'POST', credentials: 'same-origin' })
+          .then(function () { contador.classList.add('hidden'); })
+          .catch(function () {});
+      }
+      if (!abrir) cargarNotificaciones();
+    });
+    document.addEventListener('click', function (evento) {
+      if (!panel.contains(evento.target)) panel.classList.add('hidden');
+    });
+
+    cargarNotificaciones();
+    setInterval(cargarNotificaciones, 60000);
   }
 })();

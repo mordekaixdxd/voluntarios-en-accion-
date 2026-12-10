@@ -7,7 +7,7 @@
   const listaTareas = document.getElementById('lista-tareas-gestion');
   const tablaHoras = document.getElementById('tabla-horas');
 
-  const ESTADO_EMERGENCIA = { activa: 'Activa', borrador: 'Borrador', cerrada: 'Cerrada' };
+  const ESTADO_EMERGENCIA = { activa: 'Activa', borrador: 'Borrador', revision: 'En revisión', cerrada: 'Cerrada' };
   const LIMITACIONES = { humo: 'humo', altura: 'altura', esfuerzo_fisico: 'esfuerzo físico', de_pie_prolongado: 'estar de pie mucho rato' };
   let datos = null;
 
@@ -29,9 +29,9 @@
         <span class="material-symbols-outlined text-[14px] text-secondary">quiz</span>${esc(r.pregunta)} <strong>${esc(r.respuesta)}</strong></span>`).join('');
     const acciones = p.estado === 'pendiente'
       ? `<button class="px-space-md py-2 rounded bg-surface-container-high text-on-surface hover:bg-surface-variant font-label-lg text-label-lg transition-colors"
-                 type="button" data-rechazar="${p.id}" title="Se conectará en la siguiente etapa">Rechazar...</button>
+                 type="button" data-rechazar="${p.id}">Rechazar...</button>
          <button class="flex items-center gap-1.5 px-space-md py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg shadow-sm transition-colors"
-                 type="button" data-aceptar="${p.id}" title="Se conectará en la siguiente etapa">
+                 type="button" data-aceptar="${p.id}">
            <span class="material-symbols-outlined text-[18px]">verified</span><span>Aceptar</span></button>`
       : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded ${est.clases} font-label-md text-label-md font-bold">
            <span class="material-symbols-outlined text-[16px]">${est.icono}</span>${est.etiqueta}</span>`;
@@ -61,6 +61,23 @@
       </div>`;
   }
 
+  // Asistencia: la llegada y la salida las marca el voluntario; aquí se ve el estado (y se puede cerrar el turno si lo olvidó)
+  function botonesAsistencia(p) {
+    const insignia = 'inline-flex items-center gap-1 px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold';
+    const boton = 'inline-flex items-center gap-1 px-3 py-1.5 rounded font-label-md text-label-md font-semibold transition-colors';
+    if (p.hora_salida) {
+      return `<span class="${insignia} bg-surface-container-high text-primary">Turno terminado (${esc(Number(p.horas).toFixed(2))} h)</span>`;
+    }
+    if (p.hora_ingreso) {
+      return `<div class="flex flex-col items-end gap-1">
+                <span class="${insignia} bg-secondary-container text-on-secondary-container">En terreno desde ${esc(hora(p.hora_ingreso))}</span>
+                <button type="button" class="${boton} bg-surface-container-high text-primary hover:bg-surface-variant" data-salida="${p.id}">
+                  <span class="material-symbols-outlined text-[16px]">logout</span>Cerrar turno</button>
+              </div>`;
+    }
+    return `<span class="${insignia} bg-surface-container-high text-on-surface-variant">Aún no marca su llegada</span>`;
+  }
+
   // Fila de cada voluntario aceptado
   function filaAceptado(p) {
     const salud = [
@@ -68,7 +85,7 @@
       p.alergias ? 'Alergias: ' + p.alergias : null,
       p.limitaciones ? 'Evitar: ' + p.limitaciones.split(',').map((l) => LIMITACIONES[l] || l).join(', ') : null
     ].filter(Boolean).join(' · ') || 'Sin datos';
-    const asistencia = p.hora_salida ? `Turno terminado (${p.horas} h)` : p.hora_ingreso ? 'En terreno ahora' : 'Aún no llega';
+    const asistencia = botonesAsistencia(p);
     return `
       <tr class="hover:bg-surface-container-low/50 transition-colors">
         <td class="py-3.5 px-space-md">
@@ -89,9 +106,7 @@
           </div>
         </td>
         <td class="py-3.5 px-space-md text-[13px] text-on-surface-variant">${esc(salud)}</td>
-        <td class="py-3.5 px-space-md text-right">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">${esc(asistencia)}</span>
-        </td>
+        <td class="py-3.5 px-space-md text-right">${asistencia}</td>
       </tr>`;
   }
 
@@ -214,24 +229,49 @@
     const cerrar = document.getElementById('btn-open-modal');
     if (cerrar && e.estado !== 'activa') cerrar.classList.add('hidden');
 
-    // Si es borrador: botón para publicarla desde aquí
-    if (cerrar && e.estado === 'borrador' && !document.getElementById('btn-publicar-borrador')) {
-      const publicar = document.createElement('button');
-      publicar.type = 'button';
-      publicar.id = 'btn-publicar-borrador';
-      publicar.className = 'inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-secondary text-on-secondary font-label-lg text-label-lg shadow-sm';
-      publicar.innerHTML = '<span class="material-symbols-outlined text-[18px]">campaign</span>Publicar emergencia';
-      publicar.addEventListener('click', async () => {
-        publicar.disabled = true;
-        const respuesta = await fetch(`/api/organizacion/emergencias/${e.id}/publicar`, { method: 'POST' });
-        const resultado = await respuesta.json().catch(() => ({}));
-        if (!respuesta.ok) {
-          publicar.disabled = false;
-          return window.alert(resultado.error || 'No se pudo publicar');
-        }
-        location.reload();
+    // Borrador: el Jefe la envía a revisión. En revisión: el encargado la aprueba o la devuelve.
+    if (cerrar && !document.getElementById('acciones-revision')) {
+      const acciones = [];
+      if (e.estado === 'borrador') acciones.push(['send', 'Enviar a revisión', 'enviar-revision', null]);
+      if (e.estado === 'revision' && e.soy_encargado) {
+        acciones.push(['undo', 'Devolver', 'devolver', '¿Qué tiene que corregir el Jefe?']);
+        acciones.push(['task_alt', 'Aprobar y publicar', 'aprobar', null]);
+      }
+      const caja = document.createElement('div');
+      caja.id = 'acciones-revision';
+      caja.className = 'flex gap-space-xs';
+      acciones.forEach(([icono, texto, ruta, pregunta]) => {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg font-label-lg text-label-lg shadow-sm ' +
+          (ruta === 'devolver' ? 'bg-surface-container-high text-on-surface' : 'bg-secondary text-on-secondary');
+        boton.innerHTML = `<span class="material-symbols-outlined text-[18px]">${icono}</span>${texto}`;
+        boton.addEventListener('click', async () => {
+          let datos = {};
+          if (pregunta) {
+            const comentario = window.prompt(pregunta);
+            if (comentario === null) return;
+            datos = { comentario };
+          }
+          boton.disabled = true;
+          try {
+            const resultado = await VA.enviar(`/api/organizacion/emergencias/${e.id}/${ruta}`, datos);
+            window.alert(resultado.mensaje);
+            location.reload();
+          } catch (error) {
+            boton.disabled = false;
+            window.alert(error.message);
+          }
+        });
+        caja.appendChild(boton);
       });
-      cerrar.parentElement.insertBefore(publicar, cerrar);
+      if (e.observacion_revision && e.estado === 'borrador') {
+        const nota = document.createElement('span');
+        nota.className = 'self-center text-sm text-error';
+        nota.textContent = 'Devuelta: ' + e.observacion_revision;
+        caja.prepend(nota);
+      }
+      if (acciones.length || e.observacion_revision) cerrar.parentElement.insertBefore(caja, cerrar);
     }
 
     listaPostulantes.innerHTML = postulaciones.length
@@ -247,5 +287,6 @@
     else vacia(tablaHoras, 7, 'Todavía no hay registros de asistencia.');
   }
 
+  window.recargarGestion = cargar;
   cargar();
 })();

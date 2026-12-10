@@ -13,6 +13,24 @@
     return datos;
   }
 
+  // Envía datos al servidor (POST) y devuelve la respuesta
+  async function enviar(url, datos = {}) {
+    const respuesta = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(datos)
+    });
+    if (respuesta.status === 401) {
+      try { localStorage.removeItem('emergencias_chile_session'); } catch (e) {}
+      location.href = 'InicioSesion.html';
+      throw new Error('Debes iniciar sesión');
+    }
+    const resultado = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) throw new Error(resultado.error || 'No se pudo completar la acción');
+    return resultado;
+  }
+
   // Limpia un texto para mostrarlo seguro en la página
   function esc(valor) {
     return String(valor === null || valor === undefined ? '' : valor)
@@ -100,7 +118,8 @@
     pendiente: { etiqueta: 'Pendiente', clases: 'bg-surface-container-high text-on-surface-variant', icono: 'hourglass_top' },
     aceptada:  { etiqueta: 'Aceptada', clases: 'bg-secondary-container text-on-secondary-container', icono: 'check_circle' },
     rechazada: { etiqueta: 'Rechazada', clases: 'bg-error-container text-on-error-container', icono: 'cancel' },
-    cancelada: { etiqueta: 'Cancelada', clases: 'bg-surface-container text-outline', icono: 'block' }
+    cancelada: { etiqueta: 'Cancelada', clases: 'bg-surface-container text-outline', icono: 'block' },
+    retirada: { etiqueta: 'Retirado', clases: 'bg-error-container text-on-error-container', icono: 'person_off' }
   };
   // Colores y texto según el estado de la postulación
   function estadoPostulacion(e) { return ESTADO_POSTULACION[e] || ESTADO_POSTULACION.pendiente; }
@@ -138,7 +157,7 @@
   }
 
   window.VA = {
-    api, esc, poner, rellenar, fecha, fechaCorta, hora, fechaHora, rango, hace, aFecha,
+    api, enviar, esc, poner, rellenar, fecha, fechaCorta, hora, fechaHora, rango, hace, aFecha,
     gravedad, estadoPostulacion, iconoHabilidad, porcentaje, mensaje, parametro
   };
 })();

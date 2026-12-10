@@ -1,6 +1,6 @@
 // Panel de la organización: sus emergencias y postulantes
 (function () {
-  const { api, esc, rellenar, gravedad, porcentaje, hace, rango, mensaje, iconoHabilidad } = VA;
+  const { api, enviar, esc, rellenar, gravedad, porcentaje, hace, rango, mensaje, iconoHabilidad } = VA;
 
   const listaEmergencias = document.getElementById('lista-emergencias-org');
   const listaPostulantes = document.getElementById('lista-postulantes');
@@ -9,6 +9,7 @@
   const ESTADO = {
     activa: { etiqueta: 'Activa', clases: '' },
     borrador: { etiqueta: 'Borrador', clases: 'bg-surface-container-high text-on-surface-variant' },
+    revision: { etiqueta: 'En revisión', clases: 'bg-[#fff4e5] text-[#7a4100]' },
     cerrada: { etiqueta: 'Cerrada', clases: 'bg-surface-container text-outline' }
   };
   const VERIFICACION = {
@@ -17,10 +18,21 @@
     rechazado: 'Verificación rechazada'
   };
 
-  // Pestañas: "Publicadas" (activas y cerradas) y "Borradores"
+  // Pestañas: "Publicadas" (activas y cerradas), "En revisión" y "Borradores"
   let todasLasEmergencias = [];
-  let pestanaActual = 'publicadas';
+  let pestanaActual = null;
   let puedePublicarAhora = false;
+
+  const PESTANAS = {
+    publicadas: (e) => e.estado === 'activa' || e.estado === 'cerrada',
+    revision: (e) => e.estado === 'revision',
+    borradores: (e) => e.estado === 'borrador'
+  };
+  const SIN_EMERGENCIAS = {
+    publicadas: 'Aún no hay emergencias publicadas.',
+    revision: 'No hay emergencias esperando revisión.',
+    borradores: 'No tienes emergencias en borrador.'
+  };
 
   // Cambia entre la pestaña de publicadas y de borradores
   function mostrarPestana(nombre) {
@@ -33,33 +45,70 @@
       boton.classList.toggle('bg-surface-container', !activa);
       boton.classList.toggle('text-on-surface-variant', !activa);
     });
-    const lista = todasLasEmergencias.filter((e) => (nombre === 'borradores') === (e.estado === 'borrador'));
+    const lista = todasLasEmergencias.filter(PESTANAS[nombre]);
     listaEmergencias.innerHTML = lista.length
       ? lista.map(tarjetaEmergencia).join('')
-      : `<p class="text-on-surface-variant py-space-md">${nombre === 'borradores' ? 'No tienes emergencias en borrador.' : 'Aún no hay emergencias publicadas. Usa "Publicar nueva emergencia".'}</p>`;
+      : `<p class="text-on-surface-variant py-space-md">${SIN_EMERGENCIAS[nombre]}</p>`;
   }
 
   document.querySelectorAll('.pestana-emergencias').forEach((boton) => {
     boton.addEventListener('click', () => mostrarPestana(boton.dataset.pestana));
   });
 
-  // Publicar un borrador desde el panel
-  listaEmergencias.addEventListener('click', async (evento) => {
-    const boton = evento.target.closest('[data-publicar]');
-    if (!boton) return;
+  // Acciones de las tarjetas: enviar a revisión (Jefe), aprobar o devolver (encargado)
+  async function accionEmergencia(boton, ruta, datos, textoEspera) {
+    const textoOriginal = boton.innerHTML;
     boton.disabled = true;
-    boton.textContent = 'Publicando...';
+    boton.textContent = textoEspera;
     try {
-      const respuesta = await fetch(`/api/organizacion/emergencias/${boton.dataset.publicar}/publicar`, { method: 'POST' });
-      const resultado = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok) throw new Error(resultado.error || 'No se pudo publicar');
-      cargar();
+      const resultado = await enviar(ruta, datos);
+      if (resultado.mensaje) window.alert(resultado.mensaje);
+      await cargar();
     } catch (error) {
       boton.disabled = false;
-      boton.textContent = 'Publicar';
+      boton.innerHTML = textoOriginal;
       window.alert(error.message);
     }
+  }
+
+  listaEmergencias.addEventListener('click', (evento) => {
+    const enviarRevision = evento.target.closest('[data-enviar]');
+    if (enviarRevision) {
+      return accionEmergencia(enviarRevision, `/api/organizacion/emergencias/${enviarRevision.dataset.enviar}/enviar-revision`, {}, 'Enviando...');
+    }
+    const aprobar = evento.target.closest('[data-aprobar]');
+    if (aprobar) {
+      if (!window.confirm('¿Revisaste la emergencia y quieres publicarla? Los voluntarios la verán de inmediato.')) return;
+      return accionEmergencia(aprobar, `/api/organizacion/emergencias/${aprobar.dataset.aprobar}/aprobar`, {}, 'Publicando...');
+    }
+    const devolver = evento.target.closest('[data-devolver]');
+    if (devolver) {
+      const comentario = window.prompt('¿Qué tiene que corregir el Jefe? (se le enviará este comentario)');
+      if (comentario === null) return;
+      return accionEmergencia(devolver, `/api/organizacion/emergencias/${devolver.dataset.devolver}/devolver`, { comentario }, 'Devolviendo...');
+    }
   });
+
+  // Botones de cada tarjeta según el estado y el cargo
+  function botonesEmergencia(e) {
+    const clase = 'inline-flex items-center gap-1.5 px-space-md py-2 font-label-md text-label-md rounded shadow-sm hover:opacity-90';
+    if (e.estado === 'revision' && e.soy_encargado) {
+      return `
+        <button type="button" data-devolver="${e.id}" class="${clase} bg-surface-container-high text-on-surface">
+          <span class="material-symbols-outlined text-[18px]">undo</span>Devolver</button>
+        <button type="button" data-aprobar="${e.id}" class="${clase} bg-secondary text-on-secondary">
+          <span class="material-symbols-outlined text-[18px]">task_alt</span>Aprobar y publicar</button>`;
+    }
+    if (e.estado === 'revision') {
+      return `<span class="text-xs text-on-surface-variant">Esperando la revisión de ${esc(e.encargado)}</span>`;
+    }
+    if (e.estado === 'borrador' && puedePublicarAhora) {
+      return `
+        <button type="button" data-enviar="${e.id}" class="${clase} bg-secondary text-on-secondary">
+          <span class="material-symbols-outlined text-[18px]">send</span>Enviar a revisión</button>`;
+    }
+    return '';
+  }
 
   // Arma la tarjeta de cada emergencia de la organización
   function tarjetaEmergencia(e) {
@@ -87,6 +136,16 @@
             <span class="material-symbols-outlined text-[14px]">pending_actions</span>${e.pendientes} ${e.pendientes === 1 ? 'postulación pendiente' : 'postulaciones pendientes'}
           </span>` : ''}
         </div>
+        ${e.estado === 'borrador' && e.observacion_revision ? `
+        <div class="flex items-start gap-2 p-space-sm rounded bg-error-container/40 text-on-error-container font-label-md text-label-md ml-2">
+          <span class="material-symbols-outlined text-[18px]">feedback</span>
+          <span><strong>Devuelta por el encargado:</strong> ${esc(e.observacion_revision)}</span>
+        </div>` : ''}
+        ${e.estado === 'revision' && e.soy_encargado ? `
+        <div class="flex items-start gap-2 p-space-sm rounded bg-[#fff4e5] text-[#7a4100] font-label-md text-label-md ml-2">
+          <span class="material-symbols-outlined text-[18px]">fact_check</span>
+          <span>Eres el encargado: revisa los datos y las tareas en "Ver emergencia" y luego apruébala o devuélvela.</span>
+        </div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm py-2 bg-surface-container-low px-space-sm rounded pl-3">
           <div class="flex flex-col">
             <span class="font-label-sm text-label-sm text-on-surface-variant">Encargado/a</span>
@@ -107,14 +166,10 @@
             <span class="material-symbols-outlined text-[16px]">schedule</span>${esc(rango(e.fecha_inicio, e.fecha_termino))}
           </span>
           <div class="flex items-center gap-space-xs">
-            ${e.estado === 'borrador' && puedePublicarAhora ? `
-            <button type="button" data-publicar="${e.id}"
-                    class="inline-flex items-center gap-1.5 px-space-md py-2 bg-secondary text-on-secondary font-label-md text-label-md rounded shadow-sm hover:opacity-90">
-              <span class="material-symbols-outlined text-[18px]">campaign</span>Publicar
-            </button>` : ''}
+            ${botonesEmergencia(e)}
             <a class="inline-flex items-center gap-1.5 px-space-md py-2 bg-primary-container text-on-primary font-label-md text-label-md rounded shadow-sm hover:bg-primary transition-colors"
                href="GestionEmergencia.html?id=${encodeURIComponent(e.id)}">
-              <span class="material-symbols-outlined text-[18px]">tune</span>${e.estado === 'borrador' ? 'Revisar borrador' : 'Administrar emergencia'}
+              <span class="material-symbols-outlined text-[18px]">tune</span>${e.estado === 'borrador' || e.estado === 'revision' ? 'Ver emergencia' : 'Administrar emergencia'}
             </a>
           </div>
         </div>
@@ -202,17 +257,24 @@
       const contador = document.querySelector(`[data-contador="${nombre}"]`);
       if (contador) contador.textContent = total;
     };
-    contar('publicadas', emergencias.length - borradores);
+    const enRevision = emergencias.filter((e) => e.estado === 'revision');
+    const porRevisar = enRevision.filter((e) => e.soy_encargado).length;
+    contar('publicadas', emergencias.filter(PESTANAS.publicadas).length);
+    contar('revision', enRevision.length);
     contar('borradores', borradores);
+    if (!pestanaActual) pestanaActual = porRevisar ? 'revision' : 'publicadas';
     mostrarPestana(pestanaActual);
 
     const aviso = document.getElementById('aviso-borradores');
     if (aviso) {
-      aviso.classList.toggle('hidden', !borradores);
-      aviso.classList.toggle('flex', borradores > 0);
-      document.getElementById('texto-aviso-borradores').textContent = borradores
-        ? `Tienes ${borradores} ${borradores === 1 ? 'emergencia' : 'emergencias'} en borrador. Los voluntarios no las ven hasta que se publiquen; también te lo recordaremos por correo.`
-        : '';
+      const mostrarAviso = porRevisar > 0 || (borradores > 0 && miembro.permisos.publicar);
+      aviso.classList.toggle('hidden', !mostrarAviso);
+      aviso.classList.toggle('flex', mostrarAviso);
+      document.getElementById('texto-aviso-borradores').textContent = porRevisar
+        ? `Tienes ${porRevisar} ${porRevisar === 1 ? 'emergencia' : 'emergencias'} por revisar. Como encargado, debes aprobarlas para que se publiquen.`
+        : mostrarAviso
+          ? `Tienes ${borradores} ${borradores === 1 ? 'emergencia' : 'emergencias'} en borrador. Envíalas a revisión para que el encargado las publique.`
+          : '';
     }
 
     listaPostulantes.innerHTML = postulantes.length

@@ -1,6 +1,6 @@
 // Rutas de autenticación: inicio de sesión, cierre y sesión actual.
 // Pueden entrar: voluntarios, cada persona del equipo de una organización
-// (jefe, coordinadores y trabajadores, cada uno con su cuenta) y el administrador.
+// (jefe, administradores y trabajadores, cada uno con su cuenta) y el administrador.
 const express = require('express');
 const bcrypt = require('bcrypt');
 const { body, validationResult } = require('express-validator');

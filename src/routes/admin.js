@@ -18,7 +18,7 @@ router.get(
     if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Estado inválido' });
     try {
       const [filas] = await pool.query(
-        `SELECT o.id_organizacion AS id, o.nombre, o.razon_social, o.rut, o.tipo, o.telefono, o.direccion,
+        `SELECT o.id_organizacion AS id, o.nombre, o.nombre_fantasia, o.razon_social, o.rut, o.tipo, o.telefono, o.direccion,
                 o.descripcion, o.estado_verificado, o.fecha_verificacion, co.nombre AS comuna,
                 CONCAT(t.nombres, ' ', t.apellido_paterno) AS jefe, t.rut AS rut_jefe, u.correo, u.fecha_creacion
            FROM organizacion o

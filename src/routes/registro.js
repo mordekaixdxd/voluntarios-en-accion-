@@ -49,10 +49,11 @@ router.post(
   '/registro/organizacion',
   ...cuenta,
   texto('nombre', 100),
+  body('nombre_fantasia').optional({ values: 'falsy' }).isString().trim().isLength({ max: 100 }),
   texto('razon_social', 150),
   body('tipo').isIn(TIPOS_ORGANIZACION),
   rut('rut'),
-  body('descripcion').trim().isLength({ min: 20, max: 2000 }),
+  body('descripcion').optional({ values: 'falsy' }).isString().trim().isLength({ max: 2000 }),
   body('id_comuna').isInt({ min: 1 }).toInt(),
   texto('direccion', 200),
   telefono('telefono'),
@@ -68,7 +69,8 @@ router.post(
       razon_social: 'Falta la razón social',
       tipo: 'Elige el tipo de organización',
       rut: 'El RUT de la organización no es válido',
-      descripcion: 'La descripción debe tener al menos 20 caracteres',
+      nombre_fantasia: 'El nombre ficticio es muy largo',
+      descripcion: 'La descripción es muy larga',
       id_comuna: 'Elige la comuna',
       direccion: 'Falta la dirección',
       telefono: 'El teléfono no es válido',
@@ -86,9 +88,9 @@ router.post(
       await conexion.beginTransaction();
 
       const [organizacion] = await conexion.query(
-        `INSERT INTO organizacion (rut, nombre, descripcion, telefono, id_comuna, direccion, razon_social, tipo)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [datos.rut, datos.nombre, datos.descripcion, datos.telefono, datos.id_comuna, datos.direccion, datos.razon_social, datos.tipo]
+        `INSERT INTO organizacion (rut, nombre, nombre_fantasia, descripcion, telefono, id_comuna, direccion, razon_social, tipo)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [datos.rut, datos.nombre, datos.nombre_fantasia || null, datos.descripcion || null, datos.telefono, datos.id_comuna, datos.direccion, datos.razon_social, datos.tipo]
       );
 
       const contrasenaCifrada = await bcrypt.hash(datos.contrasena, 10);

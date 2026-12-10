@@ -1,6 +1,6 @@
 // Página "Mis emergencias" (para los voluntarios)
 (function () {
-  const { api, esc, rellenar, gravedad, estadoPostulacion, fecha, fechaCorta, hora, fechaHora, aFecha, porcentaje } = VA;
+  const { api, enviar, esc, rellenar, gravedad, estadoPostulacion, fecha, fechaCorta, hora, fechaHora, aFecha, porcentaje } = VA;
 
   const tablaPostulaciones = document.getElementById('tabla-postulaciones');
   const tablaHistorial = document.getElementById('tabla-historial');
@@ -14,13 +14,26 @@
   function filaPostulacion(p) {
     const est = estadoPostulacion(p.estado);
     let accion = '<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">—</span>';
-    if (p.estado === 'pendiente') {
-      accion = `<button class="px-3 py-1.5 rounded text-error hover:bg-error-container hover:text-on-error-container font-label-md text-label-md font-semibold transition-colors inline-flex items-center gap-1"
-                        type="button" data-cancelar="${p.id}" title="Se conectará en la siguiente etapa">
+    const empezada = VA.aFecha(p.horario_inicio) && VA.aFecha(p.horario_inicio) <= new Date();
+    const botonCancelar = `<button class="px-3 py-1.5 rounded text-error hover:bg-error-container hover:text-on-error-container font-label-md text-label-md font-semibold transition-colors inline-flex items-center gap-1"
+                        type="button" data-cancelar="${p.id}" title="Cancelar esta postulación">
                   <span class="material-symbols-outlined text-[16px]">cancel</span>Cancelar</button>`;
+    if (p.estado === 'pendiente' && !empezada) {
+      accion = botonCancelar;
+    } else if (p.estado === 'aceptada' && p.hora_salida) {
+      accion = `<span class="font-label-sm text-label-sm text-secondary font-semibold">Turno terminado (${Number(p.horas).toFixed(2)} h)</span>`;
+    } else if (p.estado === 'aceptada' && p.hora_ingreso) {
+      accion = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+                  <span class="material-symbols-outlined text-[14px]">directions_run</span>En terreno desde ${esc(hora(p.hora_ingreso))}</span>`;
+    } else if (p.estado === 'aceptada' && p.puede_llegar) {
+      accion = `<button class="px-3 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold inline-flex items-center gap-1"
+                        type="button" data-llegada="${p.id}">
+                  <span class="material-symbols-outlined text-[16px]">login</span>Marcar llegada</button>`;
+    } else if (p.estado === 'aceptada' && !empezada) {
+      accion = `<a class="font-label-md text-label-md text-secondary font-semibold hover:underline mr-space-sm" href="DetalleEmergencia.html?id=${p.id_emergencia}">Ver detalle</a>` + botonCancelar;
     } else if (p.estado === 'aceptada') {
       accion = `<a class="font-label-md text-label-md text-secondary font-semibold hover:underline" href="DetalleEmergencia.html?id=${p.id_emergencia}">Ver detalle</a>`;
-    } else if (p.estado === 'rechazada' && p.motivo_rechazo) {
+    } else if ((p.estado === 'rechazada' || p.estado === 'retirada') && p.motivo_rechazo) {
       accion = `<span class="font-label-sm text-label-sm text-on-surface-variant">${esc(p.motivo_rechazo)}</span>`;
     }
     return `
@@ -97,6 +110,30 @@
     if (ingreso) setInterval(tic, 1000);
   }
 
+  let turnoActual = null;
+
+  // Muestra las advertencias por atraso (y si quedó bloqueado en alguna organización)
+  function mostrarAdvertencias(advertencias) {
+    let caja = document.getElementById('caja-advertencias');
+    if (!advertencias.length) { if (caja) caja.remove(); return; }
+    if (!caja) {
+      caja = document.createElement('div');
+      caja.id = 'caja-advertencias';
+      const activa = document.getElementById('seccion-activa');
+      activa.parentElement.insertBefore(caja, activa);
+    }
+    caja.className = 'flex flex-col gap-space-xs p-space-md rounded-xl bg-error-container/40 text-on-error-container';
+    caja.innerHTML = `
+      <div class="flex items-center gap-2 font-label-lg text-label-lg font-bold">
+        <span class="material-symbols-outlined">warning</span>Advertencias por atraso
+      </div>
+      ${advertencias.map((a) => `
+        <p class="font-body-md text-body-md">
+          <strong>${esc(a.organizacion)}:</strong> ${a.total} de 3 advertencias.
+          ${a.bloqueo ? `<strong>Fuiste retirado y ya no puedes postular a sus emergencias.</strong>` : 'Llega a la hora: con 3 advertencias quedas fuera de sus emergencias.'}
+        </p>`).join('')}`;
+  }
+
   // Muestra el turno que el voluntario tiene ahora
   function mostrarActiva(a) {
     const seccion = document.getElementById('seccion-activa');
@@ -140,6 +177,24 @@
       </li>` : '');
 
     iniciarCronometro(a);
+
+    // Antes de llegar: botón "Marcar mi llegada". Ya en terreno: "Registrar salida" con la bitácora
+    turnoActual = a;
+    const botonSalida = document.getElementById('checkout-btn');
+    if (botonSalida) {
+      const puedeLlegar = Date.now() >= aFecha(a.horario_inicio).getTime() - 2 * 3600000;
+      const bloqueado = !a.hora_ingreso && !puedeLlegar;
+      botonSalida.disabled = bloqueado;
+      botonSalida.classList.toggle('opacity-50', bloqueado);
+      document.getElementById('texto-salida').textContent = a.hora_ingreso
+        ? 'Registrar salida'
+        : puedeLlegar ? 'Marcar mi llegada' : 'Podrás marcar tu llegada 2 horas antes del inicio';
+      ['volunteer-notes', 'cert-check'].forEach((id) => {
+        const campo = document.getElementById(id);
+        const caja = campo && (campo.closest('label') || campo.parentElement);
+        if (caja) caja.classList.toggle('hidden', !a.hora_ingreso);
+      });
+    }
   }
 
   // Carga los datos del voluntario
@@ -152,7 +207,8 @@
       filaVacia(tablaHistorial, 6, error.message);
       return;
     }
-    const { perfil, estadisticas, activa, postulaciones, historial } = datos;
+    const { perfil, estadisticas, activa, postulaciones, historial, advertencias = [] } = datos;
+    mostrarAdvertencias(advertencias);
     const enRevision = postulaciones.filter((p) => p.estado === 'pendiente').length;
 
     rellenar(document, {
@@ -179,8 +235,66 @@
     else filaVacia(tablaHistorial, 6, 'Aún no tienes turnos finalizados.');
   }
 
+  // Marca la llegada a una tarea aceptada
+  async function marcarLlegada(idPostulacion, boton) {
+    if (boton) boton.disabled = true;
+    try {
+      const resultado = await enviar(`/api/voluntario/postulaciones/${idPostulacion}/llegada`);
+      alert(resultado.advertencia ? `${resultado.mensaje}\n\n${resultado.advertencia}` : resultado.mensaje);
+    } catch (error) {
+      alert(error.message);
+    }
+    location.reload();
+  }
+
+  // Cancela una postulación (pide confirmación primero)
+  tablaPostulaciones.addEventListener('click', async (ev) => {
+    const llegada = ev.target.closest('[data-llegada]');
+    if (llegada) return marcarLlegada(llegada.getAttribute('data-llegada'), llegada);
+    const boton = ev.target.closest('[data-cancelar]');
+    if (!boton) return;
+    if (!confirm('¿Seguro que quieres cancelar esta postulación?')) return;
+    boton.disabled = true;
+    try {
+      await enviar(`/api/voluntario/postulaciones/${boton.getAttribute('data-cancelar')}/cancelar`);
+      await cargar();
+    } catch (error) {
+      alert(error.message);
+      boton.disabled = false;
+    }
+  });
+
   const formSalida = document.getElementById('checkout-form');
-  if (formSalida) formSalida.addEventListener('submit', (e) => e.preventDefault());
+  const botonSalida = document.getElementById('checkout-btn');
+  const textoSalida = document.getElementById('texto-salida');
+  const errorSalida = document.getElementById('error-salida');
+
+  // Muestra un error en el formulario de salida
+  function mostrarErrorSalida(texto) {
+    errorSalida.textContent = texto || '';
+    errorSalida.classList.toggle('hidden', !texto);
+  }
+
+  // El voluntario registra su salida y se calculan sus horas
+  async function registrarSalida(ev) {
+    ev.preventDefault();
+    if (turnoActual && !turnoActual.hora_ingreso) return marcarLlegada(turnoActual.id_postulacion, botonSalida);
+    const observaciones = document.getElementById('volunteer-notes').value.trim();
+    if (observaciones.length < 5) return mostrarErrorSalida('Escribe en la bitácora lo que hiciste en el turno.');
+    if (!document.getElementById('cert-check').checked) return mostrarErrorSalida('Marca la casilla para confirmar que terminaste tu turno.');
+    mostrarErrorSalida('');
+    botonSalida.disabled = true;
+    try {
+      const resultado = await enviar(`/api/voluntario/postulaciones/${turnoActual.id_postulacion}/salida`, { observaciones });
+      alert(resultado.mensaje);
+      location.reload();
+    } catch (error) {
+      mostrarErrorSalida(error.message);
+      botonSalida.disabled = false;
+    }
+  }
+
+  if (formSalida) formSalida.addEventListener('submit', registrarSalida);
 
   cargar();
 })();

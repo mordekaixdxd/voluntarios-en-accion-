@@ -52,9 +52,9 @@ Contraseña de todas: `12345678`
 
 - Voluntaria: camila.valenzuela@correo.cl
 - Jefa de organización: contacto@ayudamaipo.cl
-- Coordinador: coordinacion@ayudamaipo.cl
+- Administrador de la organización: coordinacion@ayudamaipo.cl
 - Trabajador: terreno@ayudamaipo.cl
-- Administrador: admin@voluntariosenaccion.cl
+- Administrador de la página: admin@voluntariosenaccion.cl
 
 ## Carpetas
 
@@ -64,17 +64,21 @@ Contraseña de todas: `12345678`
 
 ## Cambios que hicimos al diseño
 
-- **Organización con equipo:** al principio la organización tenía una sola cuenta. Lo cambiamos porque en una organización trabajan varias personas. Ahora cada persona tiene su propia cuenta y un cargo (Jefe, Coordinador o Trabajador) que define qué puede hacer: publicar emergencias, aceptar voluntarios o administrar el equipo. Quien registra la organización queda como Jefe.
-- **Encargado por emergencia:** cada emergencia tiene una persona del equipo a cargo en terreno, para que el voluntario sepa con quién hablar.
+- **Organización con equipo:** al principio la organización tenía una sola cuenta. Lo cambiamos porque en una organización trabajan varias personas. Ahora cada persona tiene su propia cuenta y un cargo (Jefe, Administrador o Trabajador). Quien registra la organización queda como Jefe, y es él quien crea las cuentas de su equipo con su cargo y sus habilidades (la persona queda integrada de inmediato, sin invitación).
+- **Encargado y revisión de emergencias:** solo el Jefe crea emergencias y elige un encargado (Jefe o Administrador). La emergencia queda "en revisión" hasta que ese encargado la revisa y la publica, o la devuelve con un comentario.
 - **Habilidades por tarea:** una emergencia se divide en tareas (por ejemplo cocina o primeros auxilios) y cada tarea pide su propia habilidad, en vez de pedirlas para toda la emergencia.
 - **Solo Región Metropolitana:** para el piloto la región quedó fija y solo se elige la comuna (las 52 de la RM).
 - **Ficha médica aparte y opcional:** son datos sensibles, así que van en su propia tabla y la organización solo los ve de los voluntarios aceptados.
 - **MongoDB:** guarda las preguntas extra que cada emergencia agrega al postular, las respuestas de los voluntarios y la auditoría de los inicios de sesión.
 - **Nivel crítico:** además de baja, media y alta, una emergencia puede ser crítica. Al publicarla se avisa por correo a todos los voluntarios.
-- **Borradores:** una emergencia se puede guardar como borrador y publicarse después. El panel las separa en Publicadas y Borradores.
+- **Borradores:** una emergencia se puede guardar como borrador y enviarse a revisión después. El panel las separa en Publicadas, En revisión y Borradores.
+- **Notificaciones en la página:** la campana de arriba avisa de emergencias por revisar, postulaciones nuevas, llegadas y salidas de voluntarios, aceptaciones y advertencias.
+- **Llegada y salida del voluntario:** el voluntario aceptado marca su llegada y su salida desde "Mis emergencias"; al encargado de la emergencia le llega cada una como notificación.
+- **Advertencias por atraso:** si el voluntario llega más de 15 minutos tarde, recibe una advertencia por correo. A la tercera advertencia en una organización queda retirado y no puede postular más a sus emergencias.
+- **Registro de organización más corto:** RUT, tipo, razón social, nombre, nombre ficticio, dirección, comuna, celular, Gmail y nombre y RUT del Jefe.
 - **Fuera del MVP por tiempo:** campañas solidarias y la subida de documentos de la organización. Quedan como trabajo futuro.
 
 ## Estado
 
 Sprint 1 terminado: base de datos, servidor e inicio de sesión.
-Sprint 2 en curso: registro y verificación de organizaciones (T04) y publicar emergencias (T05) listos. Faltan postular (T07) y aceptar/rechazar (T08).
+Sprint 2 terminado: registro y verificación de organizaciones (T04), publicar emergencias con revisión (T05), postular (T07), aceptar o rechazar (T08) y registro de horas con advertencias (T10). Se agregaron los cambios pedidos en la revisión del 9 de diciembre: equipo, revisión de emergencias, notificaciones y advertencias por atraso.

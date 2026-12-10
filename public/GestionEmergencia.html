@@ -321,14 +321,14 @@
 <option value="otro">Otro motivo administrativo interno</option>
 </select>
 <p class="text-[12px] text-on-surface-variant mt-1">
-          Se enviará una notificación cívica formal al correo del postulante agradeciendo su disposición solidaria.
+          El voluntario recibirá el motivo como notificación y lo verá en "Mis emergencias".
         </p>
 </div>
 <div class="flex items-center justify-end gap-space-sm pt-space-xs">
-<button class="px-space-md py-2.5 rounded bg-surface-container-high text-on-surface hover:bg-surface-variant font-label-lg text-label-lg transition-colors" onclick="cerrarModalRechazo()" type="button">
+<button class="px-space-md py-2.5 rounded bg-surface-container-high text-on-surface hover:bg-surface-variant font-label-lg text-label-lg transition-colors" id="btn-cerrar-rechazo" type="button">
           Cancelar
         </button>
-<button class="px-space-md py-2.5 rounded bg-error text-on-error hover:bg-tertiary-container font-label-lg text-label-lg shadow-sm transition-colors" onclick="confirmarRechazo()" type="button">
+<button class="px-space-md py-2.5 rounded bg-error text-on-error hover:bg-tertiary-container font-label-lg text-label-lg shadow-sm transition-colors" id="btn-confirmar-rechazo" type="button">
           Confirmar Rechazo
         </button>
 </div>
@@ -492,5 +492,7 @@
 </div>
 </footer><script src="js/api.js"></script>
 <script src="js/paginas/gestion.js"></script>
+<script src="js/paginas/asistencia-gestion.js"></script>
+<script src="js/paginas/revision-gestion.js"></script>
 <script src="js/navegacion.js"></script>
 </body></html>

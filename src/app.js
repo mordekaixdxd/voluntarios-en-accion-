@@ -17,6 +17,10 @@ const rutasVoluntario = require('./routes/voluntario');
 const rutasOrganizacion = require('./routes/organizacion');
 const rutasRegistro = require('./routes/registro');
 const rutasAdmin = require('./routes/admin');
+const rutasAsistencia = require('./routes/asistencia');
+const rutasRevision = require('./routes/revision');
+const rutasEquipo = require('./routes/equipo');
+const rutasNotificaciones = require('./routes/notificaciones');
 const { programarRecordatorios } = require('./utils/avisos');
 const { limitarPeticiones, revisarOrigen, limpiarEntrada, manejarErrores } = require('./middlewares/seguridad');
 
@@ -79,6 +83,10 @@ app.use('/api', rutasVoluntario);
 app.use('/api', rutasOrganizacion);
 app.use('/api', rutasRegistro);
 app.use('/api', rutasAdmin);
+app.use('/api', rutasAsistencia);
+app.use('/api', rutasRevision);
+app.use('/api', rutasEquipo);
+app.use('/api', rutasNotificaciones);
 
 // Cualquier otra ruta /api que no exista
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
@@ -91,6 +99,7 @@ const PAGINAS_PRIVADAS = {
   'panelorganizacion.html': ['organizacion'],
   'gestionemergencia.html': ['organizacion'],
   'publicaremergencia.html': ['organizacion'],
+  'equipoorganizacion.html': ['organizacion'],
   'perfilorganizacionl.html': ['organizacion'],
   'adminorganizaciones.html': ['admin']
 };

@@ -60,7 +60,7 @@ async function recordarBorradores({ forzar = false } = {}) {
     const ultimo = ultimoRecordatorio.get(org.id_organizacion) || 0;
     if (!forzar && Date.now() - ultimo < UN_DIA) continue;
 
-    // Se avisa a quienes pueden publicar (Jefe y Coordinador)
+    // Se avisa a quienes pueden crear emergencias (el Jefe)
     const [personas] = await pool.query(
       `SELECT u.correo FROM trabajador_organizacion t
          JOIN usuario u ON u.id_usuario = t.id_usuario

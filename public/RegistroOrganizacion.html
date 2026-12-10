@@ -46,7 +46,7 @@ IMPORTANTE
 <span class="font-label-sm text-label-sm uppercase tracking-wider opacity-80">Etapa 01</span>
 <span class="material-symbols-outlined text-[16px]">lock</span>
 </div>
-<div class="font-label-md text-label-md font-bold truncate">1. Cuenta Institucional</div>
+<div class="font-label-md text-label-md font-bold truncate">1. Cuenta</div>
 </button>
 <!-- Paso 2 -->
 <button class="step-nav-btn text-left p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-all duration-200" id="pestana-paso-2" onclick="irAPaso(2)" type="button">
@@ -54,7 +54,7 @@ IMPORTANTE
 <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant/70">Etapa 02</span>
 <span class="material-symbols-outlined text-[16px]">domain</span>
 </div>
-<div class="font-label-md text-label-md font-bold truncate">2. Datos Jurídicos</div>
+<div class="font-label-md text-label-md font-bold truncate">2. Organización</div>
 </button>
 <!-- Paso 3 -->
 <button class="step-nav-btn text-left p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-all duration-200" id="pestana-paso-3" onclick="irAPaso(3)" type="button">
@@ -62,7 +62,7 @@ IMPORTANTE
 <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant/70">Etapa 03</span>
 <span class="material-symbols-outlined text-[16px]">location_city</span>
 </div>
-<div class="font-label-md text-label-md font-bold truncate">3. Red Territorial</div>
+<div class="font-label-md text-label-md font-bold truncate">3. Ubicación</div>
 </button>
 <!-- Paso 4 -->
 <button class="step-nav-btn text-left p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-all duration-200" id="pestana-paso-4" onclick="irAPaso(4)" type="button">
@@ -70,23 +70,16 @@ IMPORTANTE
 <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant/70">Etapa 04</span>
 <span class="material-symbols-outlined text-[16px]">badge</span>
 </div>
-<div class="font-label-md text-label-md font-bold truncate">4. Rep. Legal</div>
+<div class="font-label-md text-label-md font-bold truncate">4. Jefe</div>
 </button>
+<!-- Paso 5 -->
 <!-- Paso 5 -->
 <button class="step-nav-btn text-left p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-all duration-200" id="pestana-paso-5" onclick="irAPaso(5)" type="button">
 <div class="flex items-center justify-between mb-1">
 <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant/70">Etapa 05</span>
-<span class="material-symbols-outlined text-[16px]">engineering</span>
-</div>
-<div class="font-label-md text-label-md font-bold truncate">5. Encargado Terreno</div>
-</button>
-<!-- Paso 6 -->
-<button class="step-nav-btn text-left p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-all duration-200" id="pestana-paso-6" onclick="irAPaso(6)" type="button">
-<div class="flex items-center justify-between mb-1">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant/70">Etapa 06</span>
 <span class="material-symbols-outlined text-[16px]">folder_special</span>
 </div>
-<div class="font-label-md text-label-md font-bold truncate">6. Confirmación PJ</div>
+<div class="font-label-md text-label-md font-bold truncate">5. Confirmación</div>
 </button>
 </div>
 <div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
@@ -102,16 +95,16 @@ IMPORTANTE
 <div class="flex items-center gap-space-sm">
 <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">1</span>
 <div>
-<h2 class="font-headline-sm text-headline-sm text-primary">Cuenta y Credenciales Institucionales</h2>
+<h2 class="font-headline-sm text-headline-sm text-primary">Cuenta de acceso</h2>
 <p class="font-body-md text-body-md text-on-surface-variant">Acceso centralizado a la consola de despliegue y emisión de pases territoriales.</p>
 </div>
 </div>
-<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 1 de 6</span>
+<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 1 de 5</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
 <!-- Correo Institucional -->
 <div class="flex flex-col gap-space-xs md:col-span-2">
-<label class="font-label-lg text-label-lg text-on-surface" for="correo">Correo Electrónico Institucional Corporativo <span class="text-error">*</span></label>
+<label class="font-label-lg text-label-lg text-on-surface" for="correo">Correo (Gmail) <span class="text-error">*</span></label>
 <div class="relative">
 <span class="absolute left-3 top-3 material-symbols-outlined text-outline text-[20px]">mail</span>
 <input class="w-full h-11 pl-10 pr-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline text-body-md font-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="correo" oninput="revisarCorreo(this.value)" placeholder="contacto@fundacionchileemergencias.cl o direccion@bomberos.cl" required="" type="email"/>
@@ -147,7 +140,7 @@ IMPORTANTE
 </div>
 <div class="mt-space-lg flex justify-end">
 <button class="px-space-lg h-11 bg-primary text-on-primary rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs hover:bg-primary-container transition-colors" onclick="irAPaso(2)" type="button">
-<span>Siguiente: Datos Jurídicos</span>
+<span>Siguiente: Datos de la organización</span>
 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
 </button>
 </div>
@@ -160,11 +153,11 @@ IMPORTANTE
 <div class="flex items-center gap-space-sm">
 <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">2</span>
 <div>
-<h2 class="font-headline-sm text-headline-sm text-primary">Identificación de la Persona Jurídica</h2>
+<h2 class="font-headline-sm text-headline-sm text-primary">Datos de la organización</h2>
 <p class="font-body-md text-body-md text-on-surface-variant">Acreditación civil conforme al marco normativo chileno.</p>
 </div>
 </div>
-<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 2 de 6</span>
+<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 2 de 5</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
 <!-- Tipo de Organización -->
@@ -174,13 +167,16 @@ IMPORTANTE
 </div>
 <!-- Razón Social -->
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="razon-social">Razón Social Completa <span class="text-error">*</span></label>
+<label class="font-label-lg text-label-lg text-on-surface" for="razon-social">Razón social <span class="text-error">*</span></label>
 <input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="razon-social" placeholder="Ej. Fundación Red Solidaria del Biobío" required="" type="text"/>
 </div>
 <!-- Nombre de Fantasía -->
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="nombre-organizacion">Nombre de Fantasía / Operativo <span class="text-error">*</span></label>
+<label class="font-label-lg text-label-lg text-on-surface" for="nombre-organizacion">Nombre de la organización <span class="text-error">*</span></label>
 <input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="nombre-organizacion" placeholder="Ej. Biobío Alerta" required="" type="text"/>
+</div><div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-label-lg text-on-surface" for="nombre-fantasia">Nombre ficticio (opcional) </label>
+<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="nombre-fantasia" placeholder="Ej: Ayuda Maipo" type="text"/>
 </div>
 <!-- RUT con Validador Modulo 11 -->
 <div class="flex flex-col gap-space-xs">
@@ -196,20 +192,8 @@ IMPORTANTE
 </div>
 </div>
 <!-- N° Inscripción Min. Justicia o Giro SII -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="inscripcion">N° Inscripción Reg. PJ / Giro SII <span class="text-error">*</span></label>
-<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="inscripcion" placeholder="Ej. PJ-19827-2018 o Giro 842300" required="" type="text"/>
-</div>
 <!-- Año Fundación -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="anio-fundacion">Año de Fundación <span class="text-error">*</span></label>
-<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="anio-fundacion" max="2025" min="1850" placeholder="Ej. 2012" required="" type="number"/>
-</div>
 <!-- Mandato / Resumen -->
-<div class="flex flex-col gap-space-xs md:col-span-2 lg:col-span-3">
-<label class="font-label-lg text-label-lg text-on-surface" for="descripcion">Síntesis del Mandato Cívico y Misión ante Desastres <span class="text-error">*</span></label>
-<textarea class="w-full p-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="descripcion" placeholder="Detalle brevemente las capacidades de movilización, protocolos de seguridad y rol específico en catástrofes de su institución..." required="" rows="3"></textarea>
-</div>
 </div>
 <div class="mt-space-lg flex justify-between">
 <button class="px-space-md h-11 bg-surface-container text-on-surface rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs hover:bg-surface-container-high transition-colors" onclick="irAPaso(1)" type="button">
@@ -217,7 +201,7 @@ IMPORTANTE
 <span>Volver</span>
 </button>
 <button class="px-space-lg h-11 bg-primary text-on-primary rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs hover:bg-primary-container transition-colors" onclick="irAPaso(3)" type="button">
-<span>Siguiente: Ubicación y Cobertura</span>
+<span>Siguiente: Ubicación y contacto</span>
 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
 </button>
 </div>
@@ -230,18 +214,14 @@ IMPORTANTE
 <div class="flex items-center gap-space-sm">
 <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">3</span>
 <div>
-<h2 class="font-headline-sm text-headline-sm text-primary">Ubicación y Cobertura Territorial</h2>
+<h2 class="font-headline-sm text-headline-sm text-primary">Ubicación y contacto</h2>
 <p class="font-body-md text-body-md text-on-surface-variant">Sede central de operaciones y radio de respuesta de cuadrillas.</p>
 </div>
 </div>
-<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 3 de 6</span>
+<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 3 de 5</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
 <!-- Región Sede -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="region">Región Sede Central <span class="text-error">*</span></label>
-<select class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="region" required=""><option selected="" value="1">Región Metropolitana de Santiago</option></select>
-</div>
 <!-- Comuna Sede -->
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-lg text-label-lg text-on-surface" for="comuna">Comuna Sede Central <span class="text-error">*</span></label>
@@ -254,101 +234,24 @@ IMPORTANTE
 </div>
 <!-- Teléfono 24/7 -->
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="telefono">Teléfono Central de Emergencias 24/7 <span class="text-error">*</span></label>
+<label class="font-label-lg text-label-lg text-on-surface" for="telefono">Número de celular <span class="text-error">*</span></label>
 <div class="relative">
 <span class="absolute left-3 top-3 material-symbols-outlined text-outline text-[20px]">phone_in_talk</span>
 <input class="w-full h-11 pl-10 pr-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="telefono" placeholder="+56 2 2987 6543 o +56 9 8765 4321" required="" type="tel"/>
 </div>
 </div>
 <!-- Sitio Web Oficial -->
-<div class="flex flex-col gap-space-xs md:col-span-2">
-<label class="font-label-lg text-label-lg text-on-surface" for="sitio-web">Sitio Web Oficial o Repositorio Institucional</label>
-<div class="relative">
-<span class="absolute left-3 top-3 material-symbols-outlined text-outline text-[20px]">language</span>
-<input class="w-full h-11 pl-10 pr-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="sitio-web" placeholder="https://www.tuorganizacion.cl" type="url"/>
-</div>
-</div>
 </div>
 <!-- Áreas de Acción en Desastres (Chips Interactivos) -->
-<div class="mt-space-md pt-space-md border-t border-outline-variant/30">
-<label class="block font-label-lg text-label-lg text-on-surface mb-space-xs">
-            Áreas de Especialidad y Despliegue en Desastres <span class="text-error">*</span>
-<span class="font-label-sm text-label-sm font-normal text-on-surface-variant block">Seleccione todas las competencias donde su equipo posee infraestructura y entrenamiento real.</span>
-</label>
-<div class="flex flex-wrap gap-space-xs mt-space-sm" id="lista-areas">
-<button class="area-chip px-3 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all" onclick="marcarArea(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">local_fire_department</span>
-<span>Combate Incendios / Brigadas de Cortafuego</span>
-</button>
-<button class="area-chip px-3 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all" onclick="marcarArea(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">medical_services</span>
-<span>Primeros Auxilios y Triage de Salud</span>
-</button>
-<button class="area-chip px-3 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all" onclick="marcarArea(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">inventory_2</span>
-<span>Centro de Acopio y Logística de Raciones</span>
-</button>
-<button class="area-chip px-3 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all" onclick="marcarArea(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">pets</span>
-<span>Rescate y Atención Veterinaria Animal</span>
-</button>
-<button class="area-chip px-3 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all" onclick="marcarArea(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">construction</span>
-<span>Remoción de Escombros y Reconstrucción</span>
-</button>
-<button class="area-chip px-3 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all" onclick="marcarArea(this)" type="button">
-<span class="material-symbols-outlined text-[18px]">psychology</span>
-<span>Apoyo Psicológico y Salud Mental</span>
-</button>
-</div>
-</div>
 <!-- Regiones de Operación Multirregión -->
-<div class="mt-space-md pt-space-md border-t border-outline-variant/30">
-<label class="block font-label-lg text-label-lg text-on-surface mb-space-xs">
-            Regiones de Operación Habilitadas para Despliegue Inmediato <span class="text-error">*</span>
-</label>
-<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-space-xs mt-space-sm text-body-md font-body-md">
-<label class="flex items-center gap-2 p-2 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container">
-<input checked="" class="w-4 h-4 rounded text-primary" type="checkbox"/>
-<span class="truncate">Metropolitana</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container">
-<input checked="" class="w-4 h-4 rounded text-primary" type="checkbox"/>
-<span class="truncate">Valparaíso</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container">
-<input checked="" class="w-4 h-4 rounded text-primary" type="checkbox"/>
-<span class="truncate">O'Higgins</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container">
-<input checked="" class="w-4 h-4 rounded text-primary" type="checkbox"/>
-<span class="truncate">Maule</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container">
-<input checked="" class="w-4 h-4 rounded text-primary" type="checkbox"/>
-<span class="truncate">Ñuble</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container">
-<input checked="" class="w-4 h-4 rounded text-primary" type="checkbox"/>
-<span class="truncate">Biobío</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container">
-<input class="w-4 h-4 rounded text-primary" type="checkbox"/>
-<span class="truncate">La Araucanía</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded bg-surface-container-low cursor-pointer hover:bg-surface-container">
-<input class="w-4 h-4 rounded text-primary" type="checkbox"/>
-<span class="truncate">Los Ríos y Los Lagos</span>
-</label>
-</div>
-</div>
+
 <div class="mt-space-lg flex justify-between">
 <button class="px-space-md h-11 bg-surface-container text-on-surface rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs hover:bg-surface-container-high transition-colors" onclick="irAPaso(2)" type="button">
 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
 <span>Volver</span>
 </button>
 <button class="px-space-lg h-11 bg-primary text-on-primary rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs hover:bg-primary-container transition-colors" onclick="irAPaso(4)" type="button">
-<span>Siguiente: Representante Legal</span>
+<span>Siguiente: Jefe de la organización</span>
 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
 </button>
 </div>
@@ -361,11 +264,11 @@ IMPORTANTE
 <div class="flex items-center gap-space-sm">
 <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">4</span>
 <div>
-<h2 class="font-headline-sm text-headline-sm text-primary">Representante Legal (Gobernanza)</h2>
+<h2 class="font-headline-sm text-headline-sm text-primary">Jefe de la organización (representante)</h2>
 <p class="font-body-md text-body-md text-on-surface-variant">Persona que representa legalmente a la organización. Con sus datos se crea la cuenta del Jefe.</p>
 </div>
 </div>
-<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 4 de 6</span>
+<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 4 de 5</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
 <!-- Nombre Completo -->
@@ -379,10 +282,6 @@ IMPORTANTE
 <input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="representante-rut" maxlength="12" oninput="formatearRut(this)" placeholder="15.678.901-2" required="" type="text"/>
 </div>
 <!-- Cargo Directivo -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="representante-cargo">Cargo Directivo Estatutario <span class="text-error">*</span></label>
-<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="representante-cargo" placeholder="Ej. Presidente / Director Ejecutivo / Alcalde" required="" type="text"/>
-</div>
 <!-- Copia de Cédula de Identidad -->
 </div>
 <div class="mt-space-lg flex justify-between">
@@ -391,70 +290,15 @@ IMPORTANTE
 <span>Volver</span>
 </button>
 <button class="px-space-lg h-11 bg-primary text-on-primary rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs hover:bg-primary-container transition-colors" onclick="irAPaso(5)" type="button">
-<span>Siguiente: Encargado en Terreno</span>
-<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-</button>
-</div>
-</div>
-</div>
-<!-- ==================== PASO 5 ==================== -->
-<div class="step-content hidden" id="paso-5">
-<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-<div class="flex items-center justify-between pb-space-sm mb-space-md bg-surface-container-low -mx-space-lg -mt-space-lg p-space-lg rounded-t-xl">
-<div class="flex items-center gap-space-sm">
-<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-lg">5</span>
-<div>
-<h2 class="font-headline-sm text-headline-sm text-primary">Encargado de Voluntariado en Terreno</h2>
-<p class="font-body-md text-body-md text-on-surface-variant">Persona de contacto en terreno (opcional, se podrá agregar al equipo más adelante).</p>
-</div>
-</div>
-<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 5 de 6</span>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
-<!-- Nombre Encargado -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="encargado-nombre">Nombre Completo del Encargado <span class="text-error"></span></label>
-<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="encargado-nombre" placeholder="Ej. Rodrigo Ignacio Valenzuela P." type="text"/>
-</div>
-<!-- RUT Encargado -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="encargado-rut">RUT (RUN) <span class="text-error"></span></label>
-<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="encargado-rut" maxlength="12" oninput="formatearRut(this)" placeholder="17.432.198-K" type="text"/>
-</div>
-<!-- Cargo Operativo -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="encargado-cargo">Cargo Operativo <span class="text-error"></span></label>
-<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="encargado-cargo" placeholder="Ej. Jefe de Cuadrilla / Coordinador Terreno" type="text"/>
-</div>
-<!-- Correo Directo -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface" for="encargado-correo">Correo Electrónico Directo <span class="text-error"></span></label>
-<input class="w-full h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="encargado-correo" placeholder="rodrigo.valenzuela@organizacion.cl" type="email"/>
-</div>
-<!-- Teléfono Celular Despacho -->
-<div class="flex flex-col gap-space-xs md:col-span-2">
-<label class="font-label-lg text-label-lg text-on-surface" for="encargado-telefono">Teléfono Celular Móvil de Enlace Terrestre <span class="text-error"></span></label>
-<div class="relative">
-<span class="absolute left-3 top-3 material-symbols-outlined text-outline text-[20px]">phone_android</span>
-<input class="w-full h-11 pl-10 pr-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="encargado-telefono" placeholder="+56 9 7654 3210 (Línea con WhatsApp y cobertura satelital/radial)" type="tel"/>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Este contacto recibirá las claves operativas del puesto de mando unificado.</span>
-</div>
-</div>
-<div class="mt-space-lg flex justify-between">
-<button class="px-space-md h-11 bg-surface-container text-on-surface rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs hover:bg-surface-container-high transition-colors" onclick="irAPaso(4)" type="button">
-<span class="material-symbols-outlined text-[18px]">arrow_back</span>
-<span>Volver</span>
-</button>
-<button class="px-space-lg h-11 bg-primary text-on-primary rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs hover:bg-primary-container transition-colors" onclick="irAPaso(6)" type="button">
 <span>Siguiente: Confirmación</span>
 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
 </button>
 </div>
 </div>
 </div>
+<!-- ==================== PASO 5 ==================== -->
 <!-- ==================== PASO 6 ==================== -->
-<div class="step-content hidden" id="paso-6">
+<div class="step-content hidden" id="paso-5">
 <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
 <div class="flex items-center justify-between pb-space-sm mb-space-md bg-surface-container-low -mx-space-lg -mt-space-lg p-space-lg rounded-t-xl">
 <div class="flex items-center gap-space-sm">
@@ -464,7 +308,7 @@ IMPORTANTE
 <p class="font-body-md text-body-md text-on-surface-variant">Revisa que los datos estén correctos y acepta la declaración para crear la cuenta.</p>
 </div>
 </div>
-<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 6 de 6</span>
+<span class="px-2.5 py-1 rounded-DEFAULT bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold uppercase">Paso 5 de 5</span>
 </div>
 <!-- Alerta Documental de Requisito -->
 <!-- Declaración y Seguros -->
@@ -475,7 +319,7 @@ IMPORTANTE
 </label>
 </div>
 <div class="flex flex-col sm:flex-row justify-between items-center gap-space-md">
-<button class="w-full sm:w-auto px-space-md h-11 bg-surface-container text-on-surface rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-space-xs hover:bg-surface-container-high transition-colors" onclick="irAPaso(5)" type="button">
+<button class="w-full sm:w-auto px-space-md h-11 bg-surface-container text-on-surface rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-space-xs hover:bg-surface-container-high transition-colors" onclick="irAPaso(4)" type="button">
 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
 <span>Volver</span>
 </button>

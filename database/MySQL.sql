@@ -20,6 +20,10 @@ DROP TABLE IF EXISTS
     usuario,
     comuna,
     sesion,
+    notificacion,
+    advertencia,
+    voluntario_bloqueado,
+    trabajador_habilidad,
     -- las tablas de abajo no se utilizaran
     tarea_habilidad, campana, campana_habilidad, aviso, documento_organizacion, region;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -126,7 +130,8 @@ CREATE TABLE organizacion(
     id_organizacion     INT AUTO_INCREMENT PRIMARY KEY,
     rut                 VARCHAR(12) NOT NULL UNIQUE,
     nombre              VARCHAR(100) NOT NULL,
-    descripcion         TEXT NOT NULL,
+    nombre_fantasia     VARCHAR(100) NULL,                  -- nombre ficticio o de fantasía
+    descripcion         TEXT NULL,
     telefono            VARCHAR(15) NOT NULL,
     id_comuna           INT NOT NULL,
     direccion           VARCHAR(200) NULL,
@@ -141,14 +146,14 @@ CREATE TABLE organizacion(
 CREATE TABLE tipo_cargo(
     id_tipo_cargo               INT AUTO_INCREMENT PRIMARY KEY,
     nombre                      VARCHAR(100) NOT NULL UNIQUE,
-    puede_publicar              BOOLEAN NOT NULL DEFAULT FALSE,
-    puede_gestionar             BOOLEAN NOT NULL DEFAULT FALSE,   -- eliminar o aceptar
+    puede_publicar              BOOLEAN NOT NULL DEFAULT FALSE,   -- crear emergencias (solo el Jefe)
+    puede_gestionar             BOOLEAN NOT NULL DEFAULT FALSE,   -- revisar emergencias, aceptar o rechazar voluntarios
     puede_administrar_equipo    BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 INSERT INTO tipo_cargo(nombre, puede_publicar, puede_gestionar, puede_administrar_equipo) VALUES
 ('Jefe',        TRUE,  TRUE,  TRUE),
-('Coordinador', TRUE,  TRUE,  FALSE),
+('Administrador', FALSE, TRUE,  FALSE),
 ('Trabajador',  FALSE, FALSE, FALSE);
 
 CREATE TABLE trabajador_organizacion(
@@ -165,6 +170,15 @@ CREATE TABLE trabajador_organizacion(
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
     FOREIGN KEY (id_organizacion) REFERENCES organizacion(id_organizacion),
     FOREIGN KEY (id_tipo_cargo) REFERENCES tipo_cargo(id_tipo_cargo)
+);
+
+-- Habilidades de los trabajadores (las asigna el Jefe al crear su cuenta)
+CREATE TABLE trabajador_habilidad(
+    id_trabajador_organizacion  INT NOT NULL,
+    id_habilidad                INT NOT NULL,
+    PRIMARY KEY (id_trabajador_organizacion, id_habilidad),
+    FOREIGN KEY (id_trabajador_organizacion) REFERENCES trabajador_organizacion(id_trabajador_organizacion) ON DELETE CASCADE,
+    FOREIGN KEY (id_habilidad) REFERENCES habilidad(id_habilidad)
 );
 
 CREATE TABLE clasificacion_emergencia(
@@ -186,7 +200,8 @@ INSERT INTO clasificacion_emergencia(nombre, icono) VALUES
 CREATE TABLE emergencia(
     id_emergencia               INT AUTO_INCREMENT PRIMARY KEY,
     id_organizacion             INT NOT NULL,
-    id_encargado                INT NOT NULL,           -- a cargo de la emergencia
+    id_encargado                INT NOT NULL,           -- a cargo de la emergencia: la revisa y la publica (el filtro)
+    id_creador                  INT NULL,               -- el Jefe que la creó
     titulo                      VARCHAR(100) NOT NULL,
     id_clasificacion_emergencia INT NOT NULL,
     gravedad                    ENUM('baja','media','alta','critica') NOT NULL,
@@ -197,11 +212,13 @@ CREATE TABLE emergencia(
     fecha_termino               DATETIME NOT NULL,
     descripcion                 VARCHAR(500) NOT NULL,
     id_formulario               VARCHAR(24) NULL,       -- _id para mongodb
-    estado                      ENUM('borrador','activa','cerrada') NOT NULL DEFAULT 'borrador',
+    estado                      ENUM('borrador','revision','activa','cerrada') NOT NULL DEFAULT 'borrador',
+    observacion_revision        VARCHAR(300) NULL,      -- comentario del encargado si la devuelve
     fecha_publicacion           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK (fecha_termino > fecha_inicio),
     FOREIGN KEY (id_organizacion) REFERENCES organizacion(id_organizacion),
     FOREIGN KEY (id_encargado) REFERENCES trabajador_organizacion(id_trabajador_organizacion),
+    FOREIGN KEY (id_creador) REFERENCES trabajador_organizacion(id_trabajador_organizacion),
     FOREIGN KEY (id_clasificacion_emergencia) REFERENCES clasificacion_emergencia(id_clasificacion_emergencia),
     FOREIGN KEY (id_comuna) REFERENCES comuna(id_comuna)
 );
@@ -227,7 +244,7 @@ CREATE TABLE postulacion(
     id_postulacion      INT AUTO_INCREMENT PRIMARY KEY,
     id_voluntario       INT NOT NULL,
     id_tarea            INT NOT NULL,
-    estado              ENUM('pendiente','aceptada','rechazada','cancelada') NOT NULL DEFAULT 'pendiente',
+    estado              ENUM('pendiente','aceptada','rechazada','cancelada','retirada') NOT NULL DEFAULT 'pendiente',
     motivo_rechazo      VARCHAR(200) NULL,
     revisada_por        INT NULL,                       -- historial del trabajador que reviso
     fecha_postulacion   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -247,6 +264,43 @@ CREATE TABLE asistencia(
     observaciones   VARCHAR(500) NULL,
     CHECK (hora_salida IS NULL OR hora_salida > hora_ingreso),
     FOREIGN KEY (id_postulacion) REFERENCES postulacion(id_postulacion)
+);
+
+-- Advertencias por llegar tarde (más de 15 minutos). A la tercera se retira y bloquea al voluntario
+CREATE TABLE advertencia(
+    id_advertencia  INT AUTO_INCREMENT PRIMARY KEY,
+    id_voluntario   INT NOT NULL,
+    id_organizacion INT NOT NULL,
+    id_postulacion  INT NULL,
+    minutos_atraso  INT NOT NULL,
+    fecha           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_voluntario) REFERENCES voluntariado(id_voluntario),
+    FOREIGN KEY (id_organizacion) REFERENCES organizacion(id_organizacion),
+    FOREIGN KEY (id_postulacion) REFERENCES postulacion(id_postulacion)
+);
+
+-- Voluntarios que ya no pueden postular a las emergencias de una organización
+CREATE TABLE voluntario_bloqueado(
+    id_voluntario   INT NOT NULL,
+    id_organizacion INT NOT NULL,
+    motivo          VARCHAR(200) NOT NULL,
+    fecha           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_voluntario, id_organizacion),
+    FOREIGN KEY (id_voluntario) REFERENCES voluntariado(id_voluntario),
+    FOREIGN KEY (id_organizacion) REFERENCES organizacion(id_organizacion)
+);
+
+-- Notificaciones dentro de la página (la campana de arriba)
+CREATE TABLE notificacion(
+    id_notificacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario      INT NOT NULL,
+    titulo          VARCHAR(120) NOT NULL,
+    mensaje         VARCHAR(300) NOT NULL,
+    enlace          VARCHAR(200) NULL,
+    leida           BOOLEAN NOT NULL DEFAULT FALSE,
+    fecha           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (id_usuario, leida),
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
 );
 
 -- Sesiones de la página (las usa el servidor, no se llenan a mano)
@@ -310,7 +364,7 @@ INSERT INTO organizacion(id_organizacion, rut, nombre, descripcion, telefono, id
 INSERT INTO trabajador_organizacion(id_trabajador_organizacion, id_usuario, id_organizacion, id_tipo_cargo, rut,
     nombres, apellido_paterno, apellido_materno, telefono) VALUES
 (1, 7, 1, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Jefe'), '15111222-3', 'Daniela', 'Morales', 'González', '+56991234567'),
-(2, 8, 1, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Coordinador'), '16222333-4', 'Tomás', 'Herrera', 'Vidal', '+56992345678'),
+(2, 8, 1, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Administrador'), '16222333-4', 'Tomás', 'Herrera', 'Vidal', '+56992345678'),
 (3, 9, 1, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Trabajador'), '17333444-5', 'Ignacio', 'Pérez', 'Lillo', '+56993456789'),
 (4, 10, 2, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Jefe'), '12444555-6', 'Rosa', 'Castillo', 'Mena', '+56994567890'),
 (5, 11, 3, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Jefe'), '13555666-7', 'Luis', 'Carrasco', 'Ortiz', '+56995678901');
@@ -400,6 +454,42 @@ INSERT INTO asistencia(id_postulacion, hora_ingreso, hora_salida, horas, observa
 (4,  DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 19 DAY), INTERVAL 540 MINUTE), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 19 DAY), INTERVAL 840 MINUTE), 5.00, 'Remoción de escombros en 3 viviendas'),
 (11, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 19 DAY), INTERVAL 540 MINUTE), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 19 DAY), INTERVAL 780 MINUTE), 4.00, NULL),
 (8,  DATE_SUB(NOW(), INTERVAL 2 HOUR), NULL, NULL, NULL);
+
+-- ---------- Ajustes para la demo ----------
+-- Nombre ficticio de las organizaciones
+UPDATE organizacion SET nombre_fantasia = 'Ayuda Maipo' WHERE id_organizacion = 1;
+UPDATE organizacion SET nombre_fantasia = 'Villa Los Aromos' WHERE id_organizacion = 2;
+UPDATE organizacion SET nombre_fantasia = 'Manos Unidas' WHERE id_organizacion = 3;
+
+-- El Jefe crea las emergencias; el encargado (Administrador) las revisa
+UPDATE emergencia SET id_creador = 1 WHERE id_organizacion = 1;
+UPDATE emergencia SET id_creador = 4 WHERE id_organizacion = 2;
+UPDATE emergencia SET id_encargado = 2 WHERE id_emergencia IN (1, 4);
+UPDATE emergencia SET estado = 'revision', titulo = 'Búsqueda de mascotas tras incendio'
+ WHERE id_emergencia = 5;
+
+-- Horarios pensados para probar llegada a tiempo (Camila) y con atraso (Diego)
+UPDATE tarea SET horario_inicio = DATE_ADD(NOW(), INTERVAL 30 MINUTE) WHERE id_tarea = 2;
+UPDATE tarea SET horario_inicio = DATE_SUB(NOW(), INTERVAL 2 HOUR) WHERE id_tarea = 3;
+
+-- Habilidades del equipo
+INSERT INTO trabajador_habilidad(id_trabajador_organizacion, id_habilidad) VALUES
+(1, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Logística')),
+(2, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Primeros auxilios')),
+(2, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Comunicaciones por radio')),
+(3, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Esfuerzo físico'));
+
+-- Diego ya tiene 2 advertencias en la Fundación: si vuelve a llegar tarde, queda retirado y bloqueado
+INSERT INTO advertencia(id_voluntario, id_organizacion, id_postulacion, minutos_atraso, fecha) VALUES
+(2, 1, NULL, 25, DATE_SUB(NOW(), INTERVAL 10 DAY)),
+(2, 1, NULL, 40, DATE_SUB(NOW(), INTERVAL 5 DAY));
+
+-- Algunas notificaciones de ejemplo
+INSERT INTO notificacion(id_usuario, titulo, mensaje, enlace, leida, fecha) VALUES
+(8, 'Emergencia por revisar', 'Daniela Morales te asignó la emergencia "Búsqueda de mascotas tras incendio". Revísala para publicarla.', 'PanelOrganizacion.html', FALSE, DATE_SUB(NOW(), INTERVAL 1 HOUR)),
+(8, 'Llegada de voluntario', 'Matías Rojas marcó su llegada a "Apoyo en cortafuegos".', 'GestionEmergencia.html?id=1', FALSE, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(3, 'Advertencia por atraso (2 de 3)', 'Llegaste 40 minutos tarde a tu turno con Fundación Ayuda Maipo. A la tercera advertencia serás retirado de sus emergencias.', 'EmergenciasVoluntariado.html', TRUE, DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(2, 'Postulación aceptada', 'Fundación Ayuda Maipo te aceptó en "Puesto de primeros auxilios".', 'EmergenciasVoluntariado.html', FALSE, DATE_SUB(NOW(), INTERVAL 20 HOUR));
 
 -- Usuario con permisos limitados para la página (opcional, recomendado).
 -- Quitar los -- de estas líneas, cambiar la contraseña y ponerla en el .env

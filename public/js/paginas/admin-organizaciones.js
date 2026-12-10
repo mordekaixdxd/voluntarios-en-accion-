@@ -36,7 +36,7 @@
         <div class="flex items-start justify-between gap-space-sm">
           <div>
             <h2 class="font-headline-sm text-headline-sm text-primary">${esc(organizacion.nombre)}</h2>
-            <p class="text-label-md text-on-surface-variant">${esc(organizacion.razon_social)} · ${esc(organizacion.tipo)}</p>
+            <p class="text-label-md text-on-surface-variant">${esc(organizacion.razon_social)} · ${esc(organizacion.tipo)}${organizacion.nombre_fantasia ? ` · Nombre ficticio: ${esc(organizacion.nombre_fantasia)}` : ''}</p>
           </div>
           <span class="px-2.5 py-1 rounded font-label-sm text-label-sm font-bold ${estado.clases}">${estado.texto}</span>
         </div>
@@ -44,11 +44,11 @@
           <dt class="text-on-surface-variant">RUT</dt><dd class="font-mono">${esc(organizacion.rut)}</dd>
           <dt class="text-on-surface-variant">Comuna</dt><dd>${esc(organizacion.comuna)}</dd>
           <dt class="text-on-surface-variant">Dirección</dt><dd>${esc(organizacion.direccion || '—')}</dd>
-          <dt class="text-on-surface-variant">Teléfono</dt><dd>${esc(organizacion.telefono)}</dd>
+          <dt class="text-on-surface-variant">Celular</dt><dd>${esc(organizacion.telefono)}</dd>
           <dt class="text-on-surface-variant">Representante</dt><dd>${esc(organizacion.jefe || '—')} (${esc(organizacion.rut_jefe || '—')})</dd>
           <dt class="text-on-surface-variant">Correo</dt><dd class="break-all">${esc(organizacion.correo || '—')}</dd>
         </dl>
-        <p class="text-body-md text-on-surface-variant">${esc(organizacion.descripcion)}</p>
+        ${organizacion.descripcion ? `<p class="text-body-md text-on-surface-variant">${esc(organizacion.descripcion)}</p>` : ''}
         ${botones}
       </article>`;
   }
