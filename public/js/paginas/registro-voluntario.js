@@ -18,7 +18,7 @@ function irAPaso(numero) {
   const paso = document.getElementById('paso-' + numero);
   if (paso) paso.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= 5; i++) {
     const opcion = document.getElementById('menu-paso-' + i);
     if (!opcion) continue;
     const esActual = i === numero;
@@ -29,7 +29,7 @@ function irAPaso(numero) {
     opcion.classList.toggle('text-primary', esActual);
   }
 
-  const porcentaje = Math.round((numero / 6) * 100) + '%';
+  const porcentaje = Math.round((numero / 5) * 100) + '%';
   const barra = document.getElementById('barra-avance');
   const texto = document.getElementById('porcentaje-avance');
   if (barra) barra.style.width = porcentaje;

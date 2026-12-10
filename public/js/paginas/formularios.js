@@ -44,12 +44,13 @@
       select.innerHTML = `<option value="">${esc(error.message)}</option>`;
       return;
     }
-    // Solo el Jefe o un Administrador pueden ser encargados (son quienes revisan y publican)
-    const posibles = datos.equipo.filter((p) => p.puede_revisar);
-    select.innerHTML = '<option value="">Elige quién revisará y estará a cargo</option>' +
-      posibles.map((p) => `<option value="${p.id}">${esc(p.nombre)} (${esc(p.cargo)})</option>`).join('');
-    const administrador = posibles.find((p) => p.cargo === 'Administrador');
-    select.value = String(administrador ? administrador.id : datos.yo);
+    // Solo un Administrador puede ser encargado (es quien revisa, publica y recibe los avisos)
+    const posibles = datos.equipo.filter((p) => p.cargo === 'Administrador');
+    select.innerHTML = posibles.length
+      ? '<option value="">Elige al Administrador que revisará y estará a cargo</option>' +
+        posibles.map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')
+      : '<option value="">Primero crea un Administrador en la página Equipo</option>';
+    if (posibles.length === 1) select.value = String(posibles[0].id);
 
     // Muestra u oculta la parte que depende de lo elegido
     const mostrar = () => {

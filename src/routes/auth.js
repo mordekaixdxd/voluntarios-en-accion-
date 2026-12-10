@@ -77,7 +77,7 @@ router.post(
                 t.id_trabajador_organizacion, t.id_organizacion, t.activo AS trabajador_activo,
                 CONCAT(t.nombres, ' ', t.apellido_paterno) AS nombre_trabajador,
                 c.nombre AS cargo, c.puede_publicar, c.puede_gestionar, c.puede_administrar_equipo,
-                o.nombre AS organizacion
+                o.nombre AS organizacion, o.estado_verificado
            FROM usuario u
            LEFT JOIN voluntariado v            ON v.id_usuario = u.id_usuario
            LEFT JOIN trabajador_organizacion t ON t.id_usuario = u.id_usuario
@@ -115,6 +115,16 @@ router.post(
       }
 
       intentosFallidos.delete(claveIntentos);
+
+      // La organización solo puede entrar cuando el administrador de la página la verificó
+      if (usuario.rol === 'organizacion' && usuario.estado_verificado !== 'verificado') {
+        await registrarEvento('login_organizacion_no_verificada', { id: usuario.id_usuario, rol: usuario.rol }, { estado: usuario.estado_verificado }, req.ip);
+        return res.status(403).json({
+          error: usuario.estado_verificado === 'rechazado'
+            ? 'Tu organización fue rechazada por el administrador. Comunícate con Voluntarios en Acción para revisar tus datos.'
+            : 'Tu organización está esperando la aprobación del administrador. Podrás ingresar cuando sea verificada.'
+        });
+      }
 
       const datosSesion = { id: usuario.id_usuario, rol: usuario.rol, nombre: 'Administrador' };
       if (usuario.rol === 'voluntario') {

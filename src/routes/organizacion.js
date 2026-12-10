@@ -334,15 +334,15 @@ router.post(
     try {
       conexion = await pool.getConnection();
 
-      // El encargado tiene que ser de ESTA organización y poder revisar (Jefe o Administrador)
+      // El encargado tiene que ser un Administrador de ESTA organización (ni el Jefe ni un Trabajador)
       const [[encargado]] = await conexion.query(
-        `SELECT t.id_trabajador_organizacion, c.puede_gestionar
+        `SELECT t.id_trabajador_organizacion, c.nombre AS cargo
            FROM trabajador_organizacion t JOIN tipo_cargo c ON c.id_tipo_cargo = t.id_tipo_cargo
           WHERE t.id_trabajador_organizacion = ? AND t.id_organizacion = ? AND t.activo = TRUE`,
         [datos.id_encargado, idOrganizacion]
       );
       if (!encargado) return res.status(400).json({ error: 'El encargado no pertenece a tu organización' });
-      if (!encargado.puede_gestionar) return res.status(400).json({ error: 'El encargado debe ser el Jefe o un Administrador' });
+      if (encargado.cargo !== 'Administrador') return res.status(400).json({ error: 'El encargado debe ser un Administrador del equipo' });
 
       await conexion.beginTransaction();
       const [emergencia] = await conexion.query(

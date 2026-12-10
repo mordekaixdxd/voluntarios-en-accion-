@@ -111,6 +111,7 @@
       const resultado = await enviar('/api/organizacion/equipo', datos);
       avisar(resultado.mensaje, false);
       formulario.reset();
+      document.getElementById('eq-telefono').value = '+569';
       elegidas.clear();
       cajaHabilidades.querySelectorAll('[data-habilidad]').forEach((chip) => {
         chip.setAttribute('aria-pressed', 'false');

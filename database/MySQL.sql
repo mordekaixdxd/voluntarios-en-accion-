@@ -1,5 +1,3 @@
-
-
 CREATE DATABASE IF NOT EXISTS voluntariosEnAccion
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_general_ci;
@@ -314,11 +312,69 @@ CREATE TABLE sesion(
 );
 
 -- Única cuenta inicial: el administrador de la página (verifica las organizaciones).
--- Contraseña inicial: 12345678 (cámbiala). Todo lo demás se crea desde la página.
+-- Contraseña inicial: 12345678.
 INSERT INTO usuario(id_usuario, correo, hash_contra, rol) VALUES
 (1, 'admin@voluntariosenaccion.cl', '$2b$10$fh2h8uNCPlFWGNj5fHiPf.VvkV0u42d..8bTFmPNpHlPf04fAT5sq', 'admin');
 
--- Datos de prueba (opcional): ejecutar database/datos_prueba.sql después de este archivo.
+-- ---------- Usuarios iniciales (contraseña de todos: 12345678) ----------
+-- 5 voluntarios y 2 organizaciones verificadas, cada una con Jefe, Administrador y Trabajador.
+-- No hay emergencias: se crean desde la página (el Jefe la crea y el Administrador la revisa).
+INSERT INTO usuario(id_usuario, correo, hash_contra, rol) VALUES
+(2,  'camila.valenzuela@correo.cl', '$2b$10$U4cUCYn8.zN1Rx/7/jW2BOjd/NdYOPgIeg2zXliq5MBTGT3QjEzyW', 'voluntario'),
+(3,  'diego.munoz@correo.cl',       '$2b$10$9JAxpgwgK.sOr5n1mPxDge.aSevnafPTHp9cBnxhm9T5PFPqlRxG6', 'voluntario'),
+(4,  'valentina.soto@correo.cl',    '$2b$10$bHFAzc/Wx8A.eOHMRB8CiONwT.kSd61mXhsD1aLAo2hxoI9noKrqy', 'voluntario'),
+(5,  'matias.rojas@correo.cl',      '$2b$10$f2Vg6fL.4B/8jqzRR3s.Ge0pkpqXexeWQQjWPF7GkjaMPQGZMzvUa', 'voluntario'),
+(6,  'fernanda.perez@correo.cl',    '$2b$10$Lmmy4A20Do5h43BOcKMig.9C4HiNPAvPF6oo9To2oiA3Fw/MirgKi', 'voluntario'),
+(7,  'contacto@ayudamaipo.cl',      '$2b$10$hgRdxMu2iV69X0lRrBaDqeY/gt9o4Q5ERtOAFfkAOwUtPxRJD5m2O', 'organizacion'),
+(8,  'coordinacion@ayudamaipo.cl',  '$2b$10$823r5bYQeB2OTyXfA0nojuZ2OA1x9541EB8EJ6KtuyhYzW05BdCue', 'organizacion'),
+(9,  'terreno@ayudamaipo.cl',       '$2b$10$SVR7iyBnwFOfWnuQuFtcXeTdrYd2cpRK0ThwuZ93cb8zpbPcMix56', 'organizacion'),
+(10, 'jjvv.losaromos@correo.cl',    '$2b$10$fKjPb4Mo4xKUdrbjrDoEZukdom2jm2J/WFoNRS9NOCvgdKfvEVhOK', 'organizacion'),
+(11, 'admin.losaromos@correo.cl',   '$2b$10$UXsmsIhltH1fV3o/YZac5OzUbK0eNlAdxP1aDMkXfrnRCic8XA8kq', 'organizacion'),
+(12, 'apoyo.losaromos@correo.cl',   '$2b$10$kcKibZ1n.qKvBMuWVrmbrunNqAgcjC3oXYHOkVzfzA4RzAZD3irr.', 'organizacion');
+
+INSERT INTO voluntariado(id_voluntario, id_usuario, rut, nombres, apellido_paterno, apellido_materno, fecha_nacimiento,
+    telefono, id_comuna, dias_disponibles, puede_trasladarse, contacto_emergencia, telefono_emergencia) VALUES
+(1, 2, '19876543-0', 'Camila',    'Valenzuela', 'Rojas',   '1998-04-12', '+56912345678', (SELECT id_comuna FROM comuna WHERE nombre = 'Maipú'),       'viernes,sabado,domingo',        TRUE,  'María Rojas (madre)',   '+56987654321'),
+(2, 3, '20123456-5', 'Diego',     'Muñoz',      'Soto',    '2000-09-03', '+56911112222', (SELECT id_comuna FROM comuna WHERE nombre = 'Puente Alto'), 'sabado,domingo',                TRUE,  'Pedro Muñoz (padre)',   '+56933334444'),
+(3, 4, '18765432-7', 'Valentina', 'Soto',       'Lagos',   '1995-01-22', '+56955556666', (SELECT id_comuna FROM comuna WHERE nombre = 'La Florida'),  'lunes,miercoles,sabado',        FALSE, 'Andrés Lagos (pareja)', '+56977778888'),
+(4, 5, '21234567-9', 'Matías',    'Rojas',      'Fuentes', '2002-06-15', '+56922223333', (SELECT id_comuna FROM comuna WHERE nombre = 'Pirque'),      'jueves,viernes,sabado,domingo', TRUE,  'Carla Fuentes (madre)', '+56944445555'),
+(5, 6, '17654321-3', 'Fernanda',  'Pérez',      'Araya',   '1992-11-30', '+56966667777', (SELECT id_comuna FROM comuna WHERE nombre = 'Ñuñoa'),       'martes,sabado',                 FALSE, 'Jorge Pérez (hermano)', '+56988889999');
+
+INSERT INTO ficha_medica(id_voluntario, alergias, enfermedades, medicamentos, grupo_sanguineo, limitaciones) VALUES
+(1, 'Penicilina', NULL, NULL, 'O+', NULL),
+(2, NULL, NULL, NULL, 'A+', NULL),
+(3, NULL, 'Asma leve', 'Salbutamol', 'B+', 'humo');
+
+INSERT INTO voluntario_habilidad(id_voluntario, id_habilidad) VALUES
+(1, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Primeros auxilios')), (1, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Logística')), (1, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Atención de público')),
+(2, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Esfuerzo físico')), (2, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Remoción de escombros')), (2, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Conducción')),
+(3, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Enfermería o paramédico')), (3, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Primeros auxilios')), (3, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Apoyo psicológico')),
+(4, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Apoyo en incendios')), (4, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Esfuerzo físico')), (4, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Comunicaciones por radio')),
+(5, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Cocina')), (5, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Centro de acopio')), (5, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Cuidado de adultos mayores'));
+
+INSERT INTO organizacion(id_organizacion, rut, nombre, nombre_fantasia, descripcion, telefono, id_comuna, direccion,
+    razon_social, tipo, estado_verificado, fecha_verificacion) VALUES
+(1, '65123456-5', 'Fundación Ayuda Maipo', 'Ayuda Maipo', NULL, '+56923456789', (SELECT id_comuna FROM comuna WHERE nombre = 'Puente Alto'),
+    'Av. Concha y Toro 1234', 'Fundación Ayuda Cordillera Maipo', 'Fundación', 'verificado', NOW()),
+(2, '65234567-0', 'Junta de Vecinos Villa Los Aromos', 'Villa Los Aromos', NULL, '+56927654321', (SELECT id_comuna FROM comuna WHERE nombre = 'La Florida'),
+    'Pasaje Los Aromos 455', 'Junta de Vecinos N°12 Villa Los Aromos', 'Junta de vecinos', 'verificado', NOW());
+
+INSERT INTO trabajador_organizacion(id_trabajador_organizacion, id_usuario, id_organizacion, id_tipo_cargo, rut,
+    nombres, apellido_paterno, apellido_materno, telefono) VALUES
+(1, 7,  1, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Jefe'),          '15111222-6', 'Daniela', 'Morales',  'González', '+56991234567'),
+(2, 8,  1, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Administrador'), '16222333-K', 'Tomás',   'Herrera',  'Vidal',    '+56992345678'),
+(3, 9,  1, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Trabajador'),    '17333444-3', 'Ignacio', 'Pérez',    'Lillo',    '+56993456789'),
+(4, 10, 2, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Jefe'),          '12444555-8', 'Rosa',    'Castillo', 'Mena',     '+56994567890'),
+(5, 11, 2, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Administrador'), '16789012-1', 'Carlos',  'Fuentes',  'Ríos',     '+56995678901'),
+(6, 12, 2, (SELECT id_tipo_cargo FROM tipo_cargo WHERE nombre = 'Trabajador'),    '18234567-9', 'Paula',   'Rivas',    'Ortega',   '+56996789012');
+
+INSERT INTO trabajador_habilidad(id_trabajador_organizacion, id_habilidad) VALUES
+(1, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Logística')),
+(2, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Primeros auxilios')), (2, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Comunicaciones por radio')),
+(3, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Esfuerzo físico')), (3, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Remoción de escombros')),
+(4, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Atención de público')),
+(5, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Cocina')), (5, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Cuidado de adultos mayores')),
+(6, (SELECT id_habilidad FROM habilidad WHERE nombre = 'Centro de acopio'));
 
 -- Usuario con permisos limitados para la página (opcional, recomendado).
 -- Quitar los -- de estas líneas, cambiar la contraseña y ponerla en el .env

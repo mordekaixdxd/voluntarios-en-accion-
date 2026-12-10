@@ -21,7 +21,9 @@ const Registro = (function () {
 
   // Escribe el RUT con puntos y guion mientras el usuario tipea: 12.345.678-5
   function darFormatoRut(campo) {
-    const limpio = campo.value.replace(/[^0-9kK]/g, '').toUpperCase();
+    // Solo números y la K, y la K solo puede ir al final (es el dígito verificador)
+    let limpio = campo.value.replace(/[^0-9kK]/g, '').toUpperCase().slice(0, 9);
+    limpio = limpio.slice(0, -1).replace(/K/g, '') + limpio.slice(-1);
     if (limpio.length < 2) {
       campo.value = limpio;
       return limpio;

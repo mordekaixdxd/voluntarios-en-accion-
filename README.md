@@ -15,7 +15,7 @@ Página web para conectar voluntarios con organizaciones (fundaciones, ONG, muni
 ## Cómo ejecutarlo
 
 1. Instalar Node.js y MySQL Server 8.
-2. En MySQL Workbench ejecutar `database/MySQL.sql` (crea la base y las tablas vacías, solo con comunas, habilidades, cargos, tipos de emergencia y la cuenta del administrador). Si se quieren datos de ejemplo, ejecutar después `database/datos_prueba.sql`.
+2. En MySQL Workbench ejecutar `database/MySQL.sql` (crea la base, las tablas, las listas fijas y los usuarios iniciales, sin emergencias).
 3. (Opcional) Crear el usuario `va_app` con las líneas comentadas al final de `MySQL.sql`.
 4. Copiar `.env.example` como `.env` y completar las contraseñas de MySQL, MongoDB y el correo (ver abajo).
 5. En la terminal:
@@ -46,22 +46,27 @@ Si se dejan vacías, los correos solo se muestran en la terminal.
 - Cabeceras de seguridad (helmet con CSP) y los errores no muestran detalles internos.
 - En la nube usar `NODE_ENV=production` para que la cookie de sesión solo viaje por HTTPS.
 
-## Cuentas
+## Cuentas iniciales
 
-La base parte vacía, con una sola cuenta: el administrador de la página (`admin@voluntariosenaccion.cl`, contraseña inicial `12345678`), que verifica las organizaciones. Voluntarios y organizaciones se registran desde la página, y el Jefe de cada organización crea las cuentas de su equipo.
+Contraseña de todas: `12345678`
 
-Con `datos_prueba.sql` se agregan cuentas de ejemplo (contraseña `12345678`): camila.valenzuela@correo.cl (voluntaria), contacto@ayudamaipo.cl (Jefa), coordinacion@ayudamaipo.cl (Administrador) y terreno@ayudamaipo.cl (Trabajador).
+- Administrador de la página: admin@voluntariosenaccion.cl
+- Voluntarios: camila.valenzuela@correo.cl, diego.munoz@correo.cl, valentina.soto@correo.cl, matias.rojas@correo.cl, fernanda.perez@correo.cl
+- Fundación Ayuda Maipo: contacto@ayudamaipo.cl (Jefa), coordinacion@ayudamaipo.cl (Administrador), terreno@ayudamaipo.cl (Trabajador)
+- Junta de Vecinos Villa Los Aromos: jjvv.losaromos@correo.cl (Jefa), admin.losaromos@correo.cl (Administrador), apoyo.losaromos@correo.cl (Trabajadora)
+
+No hay emergencias cargadas: el Jefe las crea y el Administrador las revisa y publica.
 
 ## Carpetas
 
 - `public/` páginas de la web
 - `src/` servidor y rutas de la API
-- `database/` script de MySQL, datos de prueba opcionales y semilla de MongoDB
+- `database/` script de MySQL y semilla de MongoDB
 
 ## Cambios que hicimos al diseño
 
 - **Organización con equipo:** al principio la organización tenía una sola cuenta. Lo cambiamos porque en una organización trabajan varias personas. Ahora cada persona tiene su propia cuenta y un cargo (Jefe, Administrador o Trabajador). Quien registra la organización queda como Jefe, y es él quien crea las cuentas de su equipo con su cargo y sus habilidades (la persona queda integrada de inmediato, sin invitación).
-- **Encargado y revisión de emergencias:** solo el Jefe crea emergencias y elige un encargado (Jefe o Administrador). La emergencia queda "en revisión" hasta que ese encargado la revisa y la publica, o la devuelve con un comentario.
+- **Encargado y revisión de emergencias:** solo el Jefe crea emergencias y elige como encargado a un Administrador del equipo. La emergencia queda "en revisión" hasta que ese encargado la revisa y la publica, o la devuelve con un comentario.
 - **Habilidades por tarea:** una emergencia se divide en tareas (por ejemplo cocina o primeros auxilios) y cada tarea pide su propia habilidad, en vez de pedirlas para toda la emergencia.
 - **Solo Región Metropolitana:** para el piloto la región quedó fija y solo se elige la comuna (las 52 de la RM).
 - **Ficha médica aparte y opcional:** son datos sensibles, así que van en su propia tabla y la organización solo los ve de los voluntarios aceptados.

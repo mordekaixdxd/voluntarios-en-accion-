@@ -156,8 +156,41 @@
     return new URLSearchParams(location.search).get(nombre);
   }
 
+  // RUT mientras se escribe: solo números y la K al final, con puntos y guion (12.345.678-K)
+  function mascaraRut(campo) {
+    let limpio = campo.value.replace(/[^0-9kK]/g, '').toUpperCase().slice(0, 9);
+    limpio = limpio.slice(0, -1).replace(/K/g, '') + limpio.slice(-1);
+    campo.value = limpio.length < 2
+      ? limpio
+      : `${limpio.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}-${limpio.slice(-1)}`;
+  }
+
+  // Celular mientras se escribe: siempre parte con + y después solo números (máximo 11)
+  function mascaraCelular(campo) {
+    const numeros = campo.value.replace(/[^0-9]/g, '').slice(0, 11);
+    campo.value = '+' + numeros;
+  }
+
+  // Aplica las máscaras a los campos marcados con data-mascara="rut" o data-mascara="celular"
+  function activarMascaras(raiz = document) {
+    raiz.querySelectorAll('[data-mascara="rut"]').forEach((campo) => {
+      campo.setAttribute('inputmode', 'text');
+      campo.setAttribute('maxlength', '12');
+      campo.addEventListener('input', () => mascaraRut(campo));
+    });
+    raiz.querySelectorAll('[data-mascara="celular"]').forEach((campo) => {
+      campo.setAttribute('inputmode', 'numeric');
+      campo.setAttribute('maxlength', '12');
+      if (!campo.value) campo.value = '+569';
+      campo.addEventListener('input', () => mascaraCelular(campo));
+      campo.addEventListener('focus', () => { if (!campo.value) campo.value = '+569'; });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => activarMascaras());
+  else activarMascaras();
+
   window.VA = {
     api, enviar, esc, poner, rellenar, fecha, fechaCorta, hora, fechaHora, rango, hace, aFecha,
-    gravedad, estadoPostulacion, iconoHabilidad, porcentaje, mensaje, parametro
+    gravedad, estadoPostulacion, iconoHabilidad, porcentaje, mensaje, parametro, mascaraRut, mascaraCelular
   };
 })();

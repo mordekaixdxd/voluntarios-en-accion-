@@ -6,6 +6,7 @@ const { param, query, body, validationResult } = require('express-validator');
 const { pool } = require('../db/mysql');
 const { requiereSesion, requiereRol } = require('../middlewares/auth');
 const { registrarEvento } = require('../utils/auditoria');
+const { enviarCorreo, escapar } = require('../utils/correo');
 
 const router = express.Router();
 router.use('/admin', requiereSesion, requiereRol('admin'));
@@ -53,6 +54,32 @@ router.post(
       if (!resultado.affectedRows) return res.status(404).json({ error: 'Organización no encontrada' });
       await registrarEvento('verificacion_organizacion', req.session.usuario,
         { id_organizacion: req.params.id, estado: req.body.estado }, req.ip);
+
+      // Correo al Jefe de la organización con el resultado
+      const [[jefe]] = await pool.query(
+        `SELECT u.correo, t.nombres, o.nombre AS organizacion
+           FROM trabajador_organizacion t
+           JOIN usuario u      ON u.id_usuario = t.id_usuario
+           JOIN tipo_cargo c   ON c.id_tipo_cargo = t.id_tipo_cargo AND c.nombre = 'Jefe'
+           JOIN organizacion o ON o.id_organizacion = t.id_organizacion
+          WHERE t.id_organizacion = ? LIMIT 1`,
+        [req.params.id]
+      );
+      if (jefe) {
+        const aprobada = req.body.estado === 'verificado';
+        enviarCorreo({
+          para: jefe.correo,
+          asunto: aprobada ? 'Tu organización fue aprobada' : 'Tu organización no fue aprobada',
+          titulo: aprobada ? 'Organización aprobada' : 'Organización no aprobada',
+          parrafos: [
+            `Hola ${escapar(jefe.nombres)},`,
+            aprobada
+              ? `${escapar(jefe.organizacion)} fue verificada. Ya puedes iniciar sesión, crear tu equipo y publicar emergencias.`
+              : `${escapar(jefe.organizacion)} no pudo ser verificada. Revisa tus datos y comunícate con Voluntarios en Acción.`
+          ],
+          boton: aprobada ? { texto: 'Iniciar sesión', url: (process.env.URL_PAGINA || 'http://localhost:3000') + '/InicioSesion.html' } : undefined
+        }).catch((error) => console.error('Correo de verificación:', error.message));
+      }
       res.json({ ok: true });
     } catch (error) {
       console.error('Error en POST /api/admin/organizaciones/:id/verificar:', error);

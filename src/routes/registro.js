@@ -7,6 +7,7 @@ const { body, validationResult } = require('express-validator');
 const { pool } = require('../db/mysql');
 const { registrarEvento } = require('../utils/auditoria');
 const { normalizarRut, rutValido } = require('../utils/rut');
+const { notificar } = require('../utils/notificaciones');
 
 const router = express.Router();
 
@@ -109,7 +110,13 @@ router.post(
 
       await conexion.commit();
       await registrarEvento('registro_organizacion', { id: usuario.insertId, rol: 'organizacion' }, { id_organizacion: organizacion.insertId }, req.ip);
-      res.status(201).json({ ok: true, mensaje: 'Organización registrada. Queda pendiente de verificación.' });
+      // Aviso al administrador de la página: hay una organización por verificar
+      const [administradores] = await pool.query("SELECT id_usuario FROM usuario WHERE rol = 'admin' AND activo = TRUE");
+      for (const admin of administradores) {
+        await notificar(admin.id_usuario, 'Organización por verificar',
+          `${datos.nombre} se registró y espera tu aprobación.`, 'AdminOrganizaciones.html');
+      }
+      res.status(201).json({ ok: true, mensaje: 'Organización registrada. Podrás iniciar sesión cuando el administrador la apruebe.' });
     } catch (error) {
       if (conexion) await conexion.rollback().catch(() => {});
       responderError(res, error, 'POST /api/registro/organizacion');

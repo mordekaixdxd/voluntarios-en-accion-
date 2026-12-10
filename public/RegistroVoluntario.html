@@ -205,18 +205,7 @@
 <span class="material-symbols-outlined text-[18px] text-on-surface-variant/40 group-hover:text-primary group-hover:translate-x-1 transition-all">chevron_right</span>
 </button>
 <!-- Step 6 -->
-<button class="step-nav-item group w-full flex items-center justify-between p-2.5 rounded-lg text-left transition-all hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface" id="menu-paso-6" onclick="irAPaso(6)" type="button">
-<div class="flex items-center gap-space-sm min-w-0">
-<span class="w-7 h-7 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-label-sm text-label-sm font-bold shrink-0 transition-transform group-hover:scale-105">
-            6
-          </span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Paso 6</span>
-<span class="font-label-lg text-label-lg font-semibold text-on-surface truncate">Documentación y Términos</span>
-</div>
-</div>
-<span class="material-symbols-outlined text-[18px] text-on-surface-variant/40 group-hover:text-primary group-hover:translate-x-1 transition-all">chevron_right</span>
-</button>
+
 </nav>
 <!-- Institutional Support Banner -->
 <div class="p-space-md rounded-xl bg-surface-container-low flex items-start gap-space-sm border border-outline-variant/30">
@@ -321,7 +310,7 @@
 <label class="font-label-lg text-label-lg text-on-surface font-semibold" for="telefono">Teléfono Celular Operativo (Respuesta Inmediata)</label>
 <div class="relative flex items-center">
 <span class="absolute left-3 text-on-surface-variant font-label-md text-label-md font-semibold select-none">+56</span>
-<input class="w-full h-11 pl-12 pr-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="telefono" placeholder="9 1234 5678" required="" type="tel"/>
+<input class="w-full h-11 pl-12 pr-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md transition-shadow" id="telefono" data-mascara="celular" placeholder="+56912345678" required="" type="tel"/>
 </div>
 <span class="font-label-sm text-label-sm text-on-surface-variant">La organización lo usará para coordinarse contigo.</span>
 </div>
@@ -511,7 +500,7 @@
 </div>
 <div class="flex flex-col gap-1">
 <label class="font-label-md text-label-md text-on-surface font-semibold" for="contacto-telefono">Teléfono de Urgencias</label>
-<input class="h-10 px-space-md rounded-lg bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md" id="contacto-telefono" placeholder="+56 9..." required="" type="tel"/>
+<input class="h-10 px-space-md rounded-lg bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary font-body-md text-body-md" id="contacto-telefono" data-mascara="celular" placeholder="+56912345678" required="" type="tel"/>
 </div>
 </div>
 </div>
@@ -519,40 +508,11 @@
 <!-- ============================================== -->
 <!-- PASO 6: DOCUMENTACIÓN Y TÉRMINOS              -->
 <!-- ============================================== -->
-<section class="p-space-md lg:p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md border border-outline-variant/30" id="paso-6">
-<div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/20">
-<div class="flex items-center gap-space-xs">
-<span class="px-2 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-label-sm text-label-sm font-bold">ETAPA 06</span>
-<h2 class="font-headline-sm text-headline-sm text-primary font-bold">Documentos y Declaración Cívica</h2>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Revisión Final</span>
-</div>
-<!-- File Uploads (Optional/Certificates) -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface font-semibold">Carga de Certificados u Acreditaciones (Opcional):</label>
-<p class="font-label-sm text-label-sm text-on-surface-variant">
-              Certificados de primeros auxilios (Cruz Roja / Defensa Civil) o licencia de conducir en formato PDF o JPG (Máx 5MB).
-            </p>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm pt-1">
-<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-container hover:shadow-sm transition-all group">
-<span class="material-symbols-outlined text-secondary text-[36px] mb-1 transition-transform group-hover:scale-110">upload_file</span>
-<span class="font-label-md text-label-md text-on-surface font-bold">Subir Certificado de Primeros Auxilios</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">PDF, JPG o PNG hasta 5MB</span>
-</div>
-<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-container hover:shadow-sm transition-all group">
-<span class="material-symbols-outlined text-secondary text-[36px] mb-1 transition-transform group-hover:scale-110">document_scanner</span>
-<span class="font-label-md text-label-md text-on-surface font-bold">Copia de Carnet de Conducir</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Frente y reverso legible</span>
-</div>
-</div>
-</div>
-<!-- Civic Sworn Statement (Mandatory) -->
 <div class="p-space-md rounded-xl bg-surface-container-high/60 flex items-start gap-space-sm mt-space-xs border border-outline-variant/30">
 <input checked="" class="mt-1 w-5 h-5 rounded text-primary focus:ring-primary accent-primary shrink-0" id="declaracion" required="" type="checkbox"/>
 <label class="font-label-md text-label-md text-on-surface leading-relaxed cursor-pointer select-none" for="declaracion">
 Declaro que los datos entregados son verídicos y me comprometo a respetar las instrucciones de seguridad de la organización a cargo. Comprendo que la labor es voluntaria y no remunerada. </label>
 </div>
-</section>
 <!-- Form Actions Bar / Sticky Footprint -->
 <div class="p-space-md rounded-xl bg-surface-container-lowest shadow-md flex flex-col sm:flex-row items-center justify-between gap-space-md border border-outline-variant/30">
 <a class="w-full sm:w-auto px-5 py-3 rounded-lg text-primary hover:bg-surface-container font-label-lg text-label-lg font-semibold text-center transition-colors flex items-center justify-center gap-1.5" data-path="acceso-coordinacion" href="InicioSesion.html">

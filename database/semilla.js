@@ -1,5 +1,5 @@
 // Limpia MongoDB (formularios, respuestas y auditoría) y crea sus índices. Se corre con: npm run semilla
-// Si en MySQL están los datos de prueba (datos_prueba.sql), también agrega sus formularios y respuestas.
+// Si en MySQL hay postulaciones de prueba, también agrega formularios y respuestas de ejemplo.
 require('dotenv').config();
 const { pool } = require('../src/db/mysql');
 const { conectarMongo, formularios, respuestas, auditoria, cerrarMongo } = require('../src/db/mongo');
