@@ -1,4 +1,4 @@
---Codigo  numero 10
+
 
 CREATE DATABASE IF NOT EXISTS voluntariosEnAccion
     CHARACTER SET utf8mb4
