@@ -212,13 +212,16 @@ router.post(
         return res.status(409).json({ error: 'Ya postulaste a esta tarea' });
       }
 
-      // No puede estar en dos tareas al mismo tiempo
+      // No puede estar en dos turnos al mismo tiempo. Solo se revisa en turnos de un día (24 h o menos):
+      // una tarea de varios días es un rango en que se necesita gente, no un turno continuo.
       const [[choque]] = await pool.query(
         `SELECT t.titulo FROM postulacion p JOIN tarea t ON t.id_tarea = p.id_tarea
           WHERE p.id_voluntario = ? AND p.estado IN ('pendiente', 'aceptada') AND t.id_tarea <> ?
+            AND TIMESTAMPDIFF(HOUR, ?, ?) <= 24
+            AND TIMESTAMPDIFF(HOUR, t.horario_inicio, t.horario_termino) <= 24
             AND t.horario_inicio < ? AND t.horario_termino > ?
           LIMIT 1`,
-        [idVoluntario, idTarea, tarea.horario_termino, tarea.horario_inicio]
+        [idVoluntario, idTarea, tarea.horario_inicio, tarea.horario_termino, tarea.horario_termino, tarea.horario_inicio]
       );
       if (choque) return res.status(409).json({ error: `Ya tienes la tarea "${choque.titulo}" en ese mismo horario` });
 
