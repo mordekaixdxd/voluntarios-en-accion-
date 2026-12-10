@@ -179,14 +179,6 @@
 <p class="font-body-md text-body-md text-on-surface-variant" data-campo="texto_aceptados"> Datos de contacto confidenciales: úsalos solo para coordinar esta emergencia. </p>
 </div>
 <div class="flex items-center gap-space-xs">
-<button class="flex items-center gap-2 px-space-sm py-2 bg-surface-container-high text-primary rounded font-label-lg text-label-lg hover:bg-surface-variant transition-colors" type="button">
-<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
-<span>Escanear Acreditación QR</span>
-</button>
-<button class="flex items-center gap-2 px-space-sm py-2 bg-primary text-on-primary rounded font-label-lg text-label-lg hover:bg-primary-container transition-colors" type="button">
-<span class="material-symbols-outlined text-[18px]">call</span>
-<span>Mensaje Masivo SMS</span>
-</button>
 </div>
 </div>
 <!-- Tabla de Voluntarios con Contacto de Emergencia Revelado -->
@@ -214,12 +206,8 @@
 <div class="bg-surface-container-lowest p-space-md rounded shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
 <div>
 <h2 class="font-headline-sm text-headline-sm text-primary">Tareas de la emergencia</h2>
-<p class="font-body-md text-body-md text-on-surface-variant" data-campo="texto_tareas">Despliegue territorial zonificado en Quebrada Verde y Cerro Cordillera.</p>
+<p class="font-body-md text-body-md text-on-surface-variant" data-campo="texto_tareas"></p>
 </div>
-<button class="flex items-center gap-2 px-space-md py-2 bg-primary text-on-primary rounded font-label-lg text-label-lg hover:bg-primary-container transition-colors" type="button">
-<span class="material-symbols-outlined text-[18px]">add_circle</span>
-<span>Crear Nueva Cuadrilla</span>
-</button>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md" id="lista-tareas-gestion"><p class="col-span-full text-on-surface-variant py-space-lg">Cargando tareas...</p></div>
 </div>
@@ -273,16 +261,16 @@
 <div class="flex flex-col">
 <h3 class="font-headline-sm text-headline-sm text-primary">¿Cerrar convocatoria de emergencia?</h3>
 <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-            Al cerrar la convocatoria del incidente <strong>#CL-VAL-2025-09</strong>, no se aceptarán nuevas postulaciones públicas en el portal.
+            Al cerrar <strong id="cierre-titulo">esta emergencia</strong>, los voluntarios ya no podrán postular a sus tareas.
           </p>
 </div>
 </div>
 <div class="bg-surface-container-low p-space-sm rounded text-body-md text-body-md text-on-surface">
 <span class="font-semibold text-primary block mb-1">Impacto de la acción:</span>
 <ul class="list-disc list-inside text-on-surface-variant space-y-1 text-[13px]">
-<li>Los 19 voluntarios aceptados mantendrán su acreditación activa.</li>
-<li>Las postulaciones pendientes no revisadas serán notificadas de cupo cerrado.</li>
-<li>Se generará el acta técnica final de movilización.</li>
+<li>Quien ya está en terreno puede marcar su salida y sus horas quedan registradas.</li>
+<li>Las postulaciones pendientes se rechazan y cada voluntario recibe el aviso.</li>
+<li>Esta acción no se puede deshacer.</li>
 </ul>
 </div>
 <div class="flex items-center justify-end gap-space-sm pt-space-xs">

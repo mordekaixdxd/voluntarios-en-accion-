@@ -1,33 +1,34 @@
 // Limpia MongoDB (formularios, respuestas y auditoría) y crea sus índices. Se corre con: npm run semilla
-// Si en MySQL hay postulaciones de prueba, también agrega formularios y respuestas de ejemplo.
-require('dotenv').config();
+// Si se cargó database/datos_prueba.sql, también agrega formularios y respuestas de ejemplo.
+require('../src/utils/cargarConfig');
 const { pool } = require('../src/db/mysql');
 const { conectarMongo, formularios, respuestas, auditoria, cerrarMongo } = require('../src/db/mongo');
+// Preguntas extra de las emergencias activas de database/datos_prueba.sql
 const FORMULARIOS = {
-  1: [
-    { clave: 'experiencia_incendios', texto: '¿Has participado antes en un incendio forestal?', tipo: 'si_no', obligatoria: true },
-    { clave: 'zapatos_seguridad', texto: '¿Tienes zapatos de seguridad propios?', tipo: 'si_no', obligatoria: true },
-    { clave: 'talla_chaleco', texto: 'Talla de chaleco', tipo: 'opcion', opciones: ['S', 'M', 'L', 'XL'], obligatoria: false }
+  1001: [
+    { clave: 'pregunta_1', texto: '¿Has participado antes en un incendio forestal?', tipo: 'si_no', obligatoria: true },
+    { clave: 'pregunta_2', texto: '¿Tienes zapatos de seguridad propios?', tipo: 'si_no', obligatoria: true },
+    { clave: 'pregunta_3', texto: 'Talla de chaleco', tipo: 'opcion', opciones: ['S', 'M', 'L', 'XL'], obligatoria: false }
   ],
-  2: [
-    { clave: 'botas_agua', texto: '¿Tienes botas de agua?', tipo: 'si_no', obligatoria: true },
-    { clave: 'comentario', texto: 'Comentario para el encargado', tipo: 'texto', obligatoria: false }
+  1003: [
+    { clave: 'pregunta_1', texto: '¿Tienes curso de manipulación de alimentos?', tipo: 'si_no', obligatoria: false },
+    { clave: 'pregunta_2', texto: 'Comentario para el encargado', tipo: 'texto', obligatoria: false }
   ],
-  3: [
-    { clave: 'manipulacion_alimentos', texto: '¿Tienes curso de manipulación de alimentos?', tipo: 'si_no', obligatoria: false }
+  1005: [
+    { clave: 'pregunta_1', texto: '¿Tienes experiencia trabajando con familias en crisis?', tipo: 'si_no', obligatoria: true }
   ]
 };
+// [id_postulacion, id_voluntario, id_emergencia, respuestas]
 const RESPUESTAS = [
-  [1, 1, 1, { experiencia_incendios: 'No', zapatos_seguridad: 'Sí', talla_chaleco: 'M' }],
-  [5, 2, 1, { experiencia_incendios: 'Sí', zapatos_seguridad: 'Sí', talla_chaleco: 'L' }],
-  [6, 2, 1, { experiencia_incendios: 'Sí', zapatos_seguridad: 'Sí', talla_chaleco: 'L' }],
-  [7, 3, 1, { experiencia_incendios: 'No', zapatos_seguridad: 'No', talla_chaleco: 'S' }],
-  [8, 4, 1, { experiencia_incendios: 'Sí', zapatos_seguridad: 'Sí', talla_chaleco: 'XL' }],
-  [10, 5, 1, { experiencia_incendios: 'No', zapatos_seguridad: 'No', talla_chaleco: 'M' }],
-  [2, 1, 2, { botas_agua: 'Sí', comentario: 'Puedo llegar desde las 10:00' }],
-  [9, 4, 2, { botas_agua: 'Sí' }],
-  [3, 1, 3, { manipulacion_alimentos: 'No' }],
-  [12, 5, 3, { manipulacion_alimentos: 'Sí' }]
+  [1001, 1, 1001, { pregunta_1: 'No', pregunta_2: 'Sí', pregunta_3: 'M' }],
+  [1002, 4, 1001, { pregunta_1: 'Sí', pregunta_2: 'Sí', pregunta_3: 'L' }],
+  [1003, 1002, 1001, { pregunta_1: 'Sí', pregunta_2: 'Sí', pregunta_3: 'L' }],
+  [1005, 1006, 1001, { pregunta_1: 'No', pregunta_2: 'No', pregunta_3: 'XL' }],
+  [1006, 1003, 1001, { pregunta_1: 'No', pregunta_2: 'Sí', pregunta_3: 'S' }],
+  [1009, 1005, 1003, { pregunta_1: 'Sí', pregunta_2: 'Puedo llegar desde las 10:00' }],
+  [1010, 1007, 1003, { pregunta_1: 'No' }],
+  [1012, 1001, 1005, { pregunta_1: 'Sí' }],
+  [1015, 3, 1005, { pregunta_1: 'Sí' }]
 ];
 // Función principal: limpia MongoDB, crea los índices y (si hay datos de prueba) agrega los formularios
 async function main() {
@@ -44,8 +45,9 @@ async function main() {
   await colAud.createIndex({ id_usuario: 1, fecha: -1 });
   await colAud.createIndex({ evento: 1, fecha: -1 });
 
-  const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM postulacion');
-  if (total < 12) {
+  // Solo si se cargaron los datos de prueba (database/datos_prueba.sql)
+  const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM emergencia WHERE id_emergencia = 1001');
+  if (!total) {
     console.log('MongoDB limpio: sin formularios, respuestas ni auditoría (índices creados).');
     return;
   }
@@ -57,7 +59,7 @@ async function main() {
     const r = await colResp.insertOne({ id_postulacion, id_voluntario, id_emergencia, respuestas: valores, fecha: new Date() });
     await pool.query('UPDATE postulacion SET id_respuesta = ? WHERE id_postulacion = ?', [r.insertedId.toString(), id_postulacion]);
   }
-  console.log('MongoDB listo: 3 formularios, 10 respuestas e índices.');
+  console.log(`MongoDB listo: ${Object.keys(FORMULARIOS).length} formularios, ${RESPUESTAS.length} respuestas e índices.`);
   console.log('Cuentas de prueba (contraseña 12345678): camila.valenzuela@correo.cl, contacto@ayudamaipo.cl,');
   console.log('coordinacion@ayudamaipo.cl, terreno@ayudamaipo.cl, jjvv.losaromos@correo.cl, admin@voluntariosenaccion.cl');
 }

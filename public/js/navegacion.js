@@ -137,7 +137,99 @@
           .then(function () { location.href = 'InicioSesion.html'; });
       });
       bloque.parentElement.appendChild(salir);
+
+      var cambiar = document.createElement('button');
+      cambiar.type = 'button';
+      cambiar.textContent = 'Contraseña';
+      cambiar.title = 'Cambiar mi contraseña';
+      cambiar.className = 'ml-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-primary hover:bg-surface-container-high';
+      cambiar.addEventListener('click', function (evento) {
+        evento.stopPropagation();
+        abrirCambioContrasena();
+      });
+      bloque.parentElement.insertBefore(cambiar, salir);
     }
+  }
+
+  // Ventana para cambiar la contraseña (función para todos los usuarios)
+  function abrirCambioContrasena() {
+    var fondo = document.createElement('div');
+    fondo.className = 'fixed inset-0 z-[80] bg-black/50 flex items-center justify-center p-4';
+    var caja = document.createElement('form');
+    caja.className = 'bg-surface-container-lowest text-on-surface rounded-xl shadow-xl w-full max-w-sm p-6 flex flex-col gap-3';
+    var titulo = document.createElement('h2');
+    titulo.className = 'text-lg font-bold text-primary';
+    titulo.textContent = 'Cambiar contraseña';
+    caja.appendChild(titulo);
+
+    var crearCampo = function (texto, nombre) {
+      var etiqueta = document.createElement('label');
+      etiqueta.className = 'flex flex-col gap-1 text-sm font-semibold';
+      etiqueta.textContent = texto;
+      var campo = document.createElement('input');
+      campo.type = 'password';
+      campo.name = nombre;
+      campo.required = true;
+      campo.maxLength = 72;
+      campo.className = 'h-11 px-3 rounded-lg border border-outline-variant bg-surface-container-low font-normal';
+      etiqueta.appendChild(campo);
+      caja.appendChild(etiqueta);
+      return campo;
+    };
+    var actual = crearCampo('Contraseña actual', 'actual');
+    var nueva = crearCampo('Nueva contraseña (8 o más, con letras y números)', 'nueva');
+    var repetir = crearCampo('Repite la nueva contraseña', 'repetir');
+
+    var mensaje = document.createElement('p');
+    mensaje.className = 'text-sm hidden';
+    caja.appendChild(mensaje);
+
+    var botones = document.createElement('div');
+    botones.className = 'flex justify-end gap-2 pt-2';
+    var cancelar = document.createElement('button');
+    cancelar.type = 'button';
+    cancelar.textContent = 'Cancelar';
+    cancelar.className = 'px-4 py-2 rounded-lg font-semibold text-primary hover:bg-surface-container-high';
+    var guardar = document.createElement('button');
+    guardar.type = 'submit';
+    guardar.textContent = 'Guardar';
+    guardar.className = 'px-4 py-2 rounded-lg font-semibold bg-primary text-on-primary';
+    botones.appendChild(cancelar);
+    botones.appendChild(guardar);
+    caja.appendChild(botones);
+    fondo.appendChild(caja);
+    document.body.appendChild(fondo);
+    actual.focus();
+
+    var cerrar = function () { fondo.remove(); };
+    var avisar = function (texto, ok) {
+      mensaje.textContent = texto;
+      mensaje.className = 'text-sm ' + (ok ? 'text-secondary' : 'text-error');
+    };
+    cancelar.addEventListener('click', cerrar);
+    fondo.addEventListener('click', function (e) { if (e.target === fondo) cerrar(); });
+
+    caja.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (nueva.value.length < 8 || !/[A-Za-z]/.test(nueva.value) || !/[0-9]/.test(nueva.value)) {
+        return avisar('La nueva contraseña debe tener 8 o más caracteres, con letras y números.');
+      }
+      if (nueva.value !== repetir.value) return avisar('Las contraseñas nuevas no coinciden.');
+      guardar.disabled = true;
+      fetch('/api/cuenta/contrasena', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actual: actual.value, nueva: nueva.value })
+      })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, datos: d }; }); })
+        .then(function (r) {
+          if (!r.ok) { guardar.disabled = false; return avisar(r.datos.error || 'No se pudo cambiar la contraseña.'); }
+          avisar(r.datos.mensaje || 'Contraseña cambiada.', true);
+          setTimeout(cerrar, 1500);
+        })
+        .catch(function () { guardar.disabled = false; avisar('No hay conexión con el servidor.'); });
+    });
   }
 
   // Ojo para ver u ocultar la contraseña en todos los campos de contraseña
@@ -243,7 +335,8 @@
       contador.classList.toggle('hidden', !datos.sin_leer);
       panel.innerHTML = '<div class="sticky top-0 bg-surface-container-lowest px-4 py-3 border-b border-outline-variant font-semibold">Notificaciones</div>' +
         (lista.length ? lista.map(function (n) {
-          var etiqueta = n.enlace ? 'a href="' + limpiar(n.enlace) + '"' : 'div';
+          var enlaceSeguro = /^[A-Za-z]+\.html(\?id=\d+)?$/.test(n.enlace || '') ? n.enlace : null;
+          var etiqueta = enlaceSeguro ? 'a href="' + limpiar(enlaceSeguro) + '"' : 'div';
           return '<' + etiqueta + ' class="block px-4 py-3 border-b border-outline-variant/60 hover:bg-surface-container-low ' + (n.leida ? '' : 'bg-primary/5') + '">' +
             '<div class="flex items-start gap-2">' + (n.leida ? '' : '<span class="mt-1.5 h-2 w-2 rounded-full bg-error shrink-0"></span>') +
             '<div><p class="text-sm font-semibold">' + limpiar(n.titulo) + '</p>' +

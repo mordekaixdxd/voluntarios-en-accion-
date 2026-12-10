@@ -164,6 +164,19 @@
   }
 
   // Descarga la asistencia en un archivo para Excel
+  // Función para cerrar la convocatoria (botón "Confirmar y Cerrar Convocatoria")
+  window.confirmarCierre = async function () {
+    const modal = document.getElementById('modal-cerrar-emergencia');
+    try {
+      const respuesta = await VA.enviar(`/api/organizacion/emergencias/${encodeURIComponent(datos.emergencia.id)}/cerrar`, {});
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      alert(respuesta.mensaje);
+      location.reload();
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
   window.descargarCSV = function () {
     if (!datos) return;
     const filas = datos.postulaciones.filter((p) => p.hora_ingreso);
@@ -227,7 +240,9 @@
     const barra = document.getElementById('barra-capacidad');
     if (barra) barra.style.width = pct + '%';
     const cerrar = document.getElementById('btn-open-modal');
-    if (cerrar && e.estado !== 'activa') cerrar.classList.add('hidden');
+    if (cerrar && !e.puedo_cerrar) cerrar.classList.add('hidden');
+    const tituloCierre = document.getElementById('cierre-titulo');
+    if (tituloCierre) tituloCierre.textContent = '"' + e.titulo + '"';
 
     // Borrador: el Jefe la envía a revisión. En revisión: el encargado la aprueba o la devuelve.
     if (cerrar && !document.getElementById('acciones-revision')) {

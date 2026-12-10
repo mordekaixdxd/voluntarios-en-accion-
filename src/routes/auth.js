@@ -6,6 +6,8 @@ const bcrypt = require('bcrypt');
 const { body, validationResult } = require('express-validator');
 const { pool } = require('../db/mysql');
 const { registrarEvento } = require('../utils/auditoria');
+const { requiereSesion } = require('../middlewares/auth');
+const { contrasena: reglaContrasena } = require('../utils/validaciones');
 
 const router = express.Router();
 
@@ -171,6 +173,53 @@ router.post('/logout', (req, res) => {
     res.json({ ok: true });
   });
 });
+
+// Función para que cualquier usuario cambie su contraseña  { actual, nueva }
+router.post(
+  '/cuenta/contrasena',
+  requiereSesion,
+  body('actual').isString().isLength({ min: 1, max: 100 }),
+  reglaContrasena('nueva'),
+  async (req, res) => {
+    const errores = validationResult(req);
+    if (!errores.isEmpty()) {
+      return res.status(400).json({
+        error: errores.array()[0].path === 'nueva'
+          ? 'La nueva contraseña debe tener entre 8 y 72 caracteres, con letras y números'
+          : 'Escribe tu contraseña actual'
+      });
+    }
+    const usuario = req.session.usuario;
+    const claveIntentos = `cambio|${usuario.id}`;
+    if (estaBloqueado(claveIntentos)) {
+      return res.status(423).json({ error: `Demasiados intentos. Intenta en ${MINUTOS_BLOQUEO} minutos.` });
+    }
+    try {
+      const [[fila]] = await pool.query('SELECT hash_contra FROM usuario WHERE id_usuario = ?', [usuario.id]);
+      if (!fila || !(await bcrypt.compare(req.body.actual, fila.hash_contra))) {
+        sumarIntentoFallido(claveIntentos);
+        return res.status(401).json({ error: 'La contraseña actual no es correcta' });
+      }
+      if (req.body.actual === req.body.nueva) {
+        return res.status(400).json({ error: 'La nueva contraseña debe ser distinta a la actual' });
+      }
+      intentosFallidos.delete(claveIntentos);
+      const nuevoHash = await bcrypt.hash(req.body.nueva, 10);
+      await pool.query('UPDATE usuario SET hash_contra = ? WHERE id_usuario = ?', [nuevoHash, usuario.id]);
+      // Se cierran las otras sesiones abiertas de esta cuenta y esta queda con un id nuevo
+      await pool.query('DELETE FROM sesion WHERE id_sesion <> ? AND datos LIKE ?', [req.sessionID, `%"usuario":{"id":${Number(usuario.id)},%`]);
+      registrarEvento('cambio_contrasena', usuario, {}, req.ip);
+      req.session.regenerate((error) => {
+        if (error) return res.status(500).json({ error: 'Contraseña cambiada. Vuelve a iniciar sesión.' });
+        req.session.usuario = usuario;
+        res.json({ ok: true, mensaje: 'Contraseña cambiada correctamente.' });
+      });
+    } catch (error) {
+      console.error('Error en POST /api/cuenta/contrasena:', error);
+      res.status(500).json({ error: 'No se pudo cambiar la contraseña' });
+    }
+  }
+);
 
 // GET /api/sesion → quién está conectado (las páginas lo usan para el menú y el nombre)
 router.get('/sesion', (req, res) => {

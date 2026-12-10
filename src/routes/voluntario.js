@@ -299,7 +299,7 @@ router.post(
       }
       if (postulacion.empezada) return res.status(409).json({ error: 'La tarea ya empezó: avisa directamente al encargado' });
 
-      await pool.query("UPDATE postulacion SET estado = 'cancelada' WHERE id_postulacion = ? AND id_voluntario = ?", [req.params.id, idVoluntario]);
+      await pool.query("UPDATE postulacion SET estado = 'cancelada' WHERE id_postulacion = ? AND id_voluntario = ? AND estado IN ('pendiente', 'aceptada')", [req.params.id, idVoluntario]);
       await registrarEvento('postulacion_cancelada', { id: req.session.usuario.id, rol: 'voluntario' }, { id_postulacion: req.params.id }, req.ip);
       res.json({ ok: true, mensaje: 'Postulación cancelada' });
     } catch (error) {

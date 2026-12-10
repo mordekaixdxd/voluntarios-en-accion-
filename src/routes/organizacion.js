@@ -9,12 +9,12 @@
 // La organización SIEMPRE sale de la sesión: un trabajador solo ve lo de su organización.
 const express = require('express');
 const { param, body, validationResult } = require('express-validator');
-const { pool } = require('../db/mysql');
+const { pool, ahoraChile } = require('../db/mysql');
 const { respuestas, formularios, leerMongo } = require('../db/mongo');
 const { requiereSesion, requiereRol } = require('../middlewares/auth');
 const { registrarEvento } = require('../utils/auditoria');
 const { avisarEmergenciaCritica } = require('../utils/avisos');
-const { notificarTrabajador } = require('../utils/notificaciones');
+const { notificarTrabajador, notificarVoluntario } = require('../utils/notificaciones');
 
 const router = express.Router();
 router.use('/organizacion', requiereSesion, requiereRol('organizacion'));
@@ -194,10 +194,14 @@ router.get('/organizacion/emergencias/:id/gestion', param('id').isInt({ min: 1 }
       }));
     });
 
+    // RUT, contacto de emergencia y ficha médica: solo quien gestiona o el encargado (un Trabajador no)
+    const verDatosSensibles = !!(req.session.usuario.permisos && req.session.usuario.permisos.gestionar) || !!emergencia.soy_encargado;
+    const DATOS_OCULTOS = { rut: null, contacto_emergencia: null, telefono_emergencia: null, alergias: null, grupo_sanguineo: null, limitaciones: null };
+
     // Cuenta postulaciones según su estado
     const cuenta = (estado) => postulaciones.filter((p) => p.estado === estado).length;
     res.json({
-      emergencia,
+      emergencia: { ...emergencia, puedo_cerrar: emergencia.estado === 'activa' && (!!emergencia.soy_encargado || !!(req.session.usuario.permisos && req.session.usuario.permisos.publicar)) },
       kpis: {
         cupos: tareas.reduce((s, t) => s + t.cupos, 0),
         aceptados: cuenta('aceptada'),
@@ -208,6 +212,7 @@ router.get('/organizacion/emergencias/:id/gestion', param('id').isInt({ min: 1 }
       tareas,
       postulaciones: postulaciones.map(({ id_respuesta, ...p }) => ({
         ...p,
+        ...(verDatosSensibles ? {} : DATOS_OCULTOS),
         horas: p.horas === null ? null : Number(p.horas),
         habilidades: lista(p.habilidades),
         respuestas: respuestasPorPostulacion[p.id] || []
@@ -272,13 +277,6 @@ async function organizacionVerificada(idOrganizacion) {
 const aFechaMySQL = (valor) => String(valor).replace('T', ' ').slice(0, 16) + ':00';
 // Revisa que la fecha tenga el formato correcto
 const fechaValida = (valor) => /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(valor || '')) && !isNaN(new Date(String(valor).replace(' ', 'T')));
-// Fecha y hora de ahora en el mismo formato, para comparar
-const ahoraMySQL = () => {
-  const d = new Date();
-  const dos = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())} ${dos(d.getHours())}:${dos(d.getMinutes())}:00`;
-};
-
 // Función para que el Jefe cree una emergencia (borrador o enviada a revisión)
 router.post(
   '/organizacion/emergencias',
@@ -293,7 +291,7 @@ router.post(
   body('fecha_inicio').custom(fechaValida),
   body('fecha_termino').custom(fechaValida).bail()
     .custom((valor, { req }) => aFechaMySQL(valor) > aFechaMySQL(req.body.fecha_inicio)).withMessage('termino_antes').bail()
-    .custom((valor) => aFechaMySQL(valor) > ahoraMySQL()).withMessage('termino_pasado'),
+    .custom((valor) => aFechaMySQL(valor) > ahoraChile()).withMessage('termino_pasado'),
   body('id_encargado').isInt({ min: 1 }).toInt(),
   body('tareas').isArray({ max: 20 }),
   body('tareas.*.titulo').trim().isLength({ min: 3, max: 100 }),
@@ -489,10 +487,11 @@ router.post('/organizacion/emergencias/:id/aprobar', param('id').isInt({ min: 1 
       return res.status(403).json({ error: 'Tu organización aún no está verificada' });
     }
 
-    await pool.query(
-      "UPDATE emergencia SET estado = 'activa', observacion_revision = NULL, fecha_publicacion = NOW() WHERE id_emergencia = ?",
+    const [cambio] = await pool.query(
+      "UPDATE emergencia SET estado = 'activa', observacion_revision = NULL, fecha_publicacion = NOW() WHERE id_emergencia = ? AND estado = 'revision'",
       [req.params.id]
     );
+    if (!cambio.affectedRows) return res.status(409).json({ error: 'Esta emergencia ya fue revisada' });
     await registrarEvento('emergencia_publicada', usuario, { id_emergencia: req.params.id, gravedad: emergencia.gravedad }, req.ip);
     await notificarTrabajador(emergencia.id_creador, 'Emergencia publicada',
       `${usuario.nombre} revisó y publicó "${emergencia.titulo}".`, `GestionEmergencia.html?id=${req.params.id}`);
@@ -520,10 +519,11 @@ router.post(
       const emergencia = await emergenciaPorRevisar(req.params.id, usuario);
       if (!emergencia) return res.status(404).json({ error: 'No tienes esta emergencia por revisar' });
 
-      await pool.query(
-        "UPDATE emergencia SET estado = 'borrador', observacion_revision = ? WHERE id_emergencia = ?",
+      const [cambio] = await pool.query(
+        "UPDATE emergencia SET estado = 'borrador', observacion_revision = ? WHERE id_emergencia = ? AND estado = 'revision'",
         [req.body.comentario, req.params.id]
       );
+      if (!cambio.affectedRows) return res.status(409).json({ error: 'Esta emergencia ya fue revisada' });
       await registrarEvento('emergencia_devuelta', usuario, { id_emergencia: req.params.id }, req.ip);
       await notificarTrabajador(emergencia.id_creador, 'Emergencia devuelta',
         `${usuario.nombre} devolvió "${emergencia.titulo}": ${req.body.comentario}`, 'PanelOrganizacion.html');
@@ -534,5 +534,53 @@ router.post(
     }
   }
 );
+
+// Función para que el Jefe o el encargado cierren la convocatoria (ya no recibe postulaciones)
+router.post('/organizacion/emergencias/:id/cerrar', param('id').isInt({ min: 1 }).toInt(), async (req, res) => {
+  if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Emergencia inválida' });
+  const usuario = req.session.usuario;
+  let conexion;
+  try {
+    const [[emergencia]] = await pool.query(
+      'SELECT titulo, estado, id_encargado FROM emergencia WHERE id_emergencia = ? AND id_organizacion = ?',
+      [req.params.id, usuario.id_organizacion]
+    );
+    if (!emergencia) return res.status(404).json({ error: 'Emergencia no encontrada' });
+    const esEncargado = emergencia.id_encargado === usuario.id_trabajador_organizacion;
+    if (!esEncargado && !(usuario.permisos && usuario.permisos.publicar)) {
+      return res.status(403).json({ error: 'Solo el Jefe o el encargado pueden cerrar la convocatoria' });
+    }
+    if (emergencia.estado !== 'activa') return res.status(409).json({ error: 'La emergencia no está activa' });
+
+    conexion = await pool.getConnection();
+    await conexion.beginTransaction();
+    const [pendientes] = await conexion.query(
+      `SELECT p.id_postulacion, p.id_voluntario, t.titulo AS tarea FROM postulacion p JOIN tarea t ON t.id_tarea = p.id_tarea
+        WHERE t.id_emergencia = ? AND p.estado = 'pendiente' FOR UPDATE`,
+      [req.params.id]
+    );
+    await conexion.query(
+      `UPDATE postulacion p JOIN tarea t ON t.id_tarea = p.id_tarea
+          SET p.estado = 'rechazada', p.motivo_rechazo = 'La convocatoria fue cerrada', p.revisada_por = ?
+        WHERE t.id_emergencia = ? AND p.estado = 'pendiente'`,
+      [usuario.id_trabajador_organizacion, req.params.id]
+    );
+    await conexion.query("UPDATE emergencia SET estado = 'cerrada' WHERE id_emergencia = ? AND estado = 'activa'", [req.params.id]);
+    await conexion.commit();
+
+    registrarEvento('emergencia_cerrada', usuario, { id_emergencia: req.params.id, pendientes: pendientes.length }, req.ip);
+    for (const p of pendientes) {
+      await notificarVoluntario(p.id_voluntario, 'Convocatoria cerrada',
+        `"${emergencia.titulo}" se cerró antes de revisar tu postulación a "${p.tarea}".`);
+    }
+    res.json({ ok: true, mensaje: `Convocatoria cerrada. ${pendientes.length} postulaciones pendientes fueron avisadas.` });
+  } catch (error) {
+    if (conexion) await conexion.rollback().catch(() => {});
+    console.error('Error en POST /api/organizacion/emergencias/:id/cerrar:', error);
+    res.status(500).json({ error: 'No se pudo cerrar la convocatoria' });
+  } finally {
+    if (conexion) conexion.release();
+  }
+});
 
 module.exports = router;

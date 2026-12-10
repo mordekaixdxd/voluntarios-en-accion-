@@ -22,6 +22,19 @@ function escapar(texto) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// Deja el texto normal para la versión sin formato del correo (quita etiquetas y "&amp;")
+function aTextoPlano(html) {
+  return String(html).replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '').replace(/\n\s+/g, '\n')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+}
+
+// Fecha y hora legibles para los correos: "sáb 12 dic, 09:00"
+function fechaLegible(valor) {
+  const fecha = new Date(String(valor).replace(' ', 'T'));
+  if (isNaN(fecha)) return String(valor || '');
+  return fecha.toLocaleString('es-CL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
 // Plantilla simple con los colores de la página
 function plantilla(titulo, parrafos, boton) {
   const cuerpo = parrafos.map((p) => `<p style="margin:0 0 12px;line-height:1.5">${p}</p>`).join('');
@@ -42,7 +55,7 @@ async function enviarCorreo({ para, asunto, titulo, parrafos, boton }) {
   const lista = (Array.isArray(para) ? para : [para]).filter(Boolean);
   if (!lista.length) return { enviados: 0 };
   const html = plantilla(titulo || asunto, parrafos || [], boton);
-  const textoPlano = [titulo || asunto, ...(parrafos || []).map((p) => p.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '').replace(/\n\s+/g, '\n')), boton ? boton.url : '']
+  const textoPlano = [titulo || asunto, ...(parrafos || []).map(aTextoPlano), boton ? boton.url : '']
     .filter(Boolean).join('\n\n');
 
   const correo = obtenerTransporte();
@@ -84,4 +97,4 @@ async function revisarCorreo() {
   }
 }
 
-module.exports = { enviarCorreo, escapar, revisarCorreo };
+module.exports = { enviarCorreo, escapar, revisarCorreo, fechaLegible };

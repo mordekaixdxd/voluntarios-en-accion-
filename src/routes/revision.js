@@ -7,13 +7,7 @@ const { pool } = require('../db/mysql');
 const { requiereSesion, requiereRol } = require('../middlewares/auth');
 const { registrarEvento } = require('../utils/auditoria');
 const { notificarVoluntario } = require('../utils/notificaciones');
-const { enviarCorreo, escapar } = require('../utils/correo');
-
-// Fecha y hora legibles para el correo: "sáb 12 dic, 09:00"
-function fechaLegible(valor) {
-  const fecha = new Date(String(valor).replace(' ', 'T'));
-  return fecha.toLocaleString('es-CL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
-}
+const { enviarCorreo, escapar, fechaLegible } = require('../utils/correo');
 
 // Envía al voluntario el correo con la respuesta de la organización (aceptado o rechazado)
 async function enviarCorreoRespuesta(idPostulacion, aceptada, motivo, revisor) {

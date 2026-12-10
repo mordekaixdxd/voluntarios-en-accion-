@@ -12,9 +12,22 @@ Página web para conectar voluntarios con organizaciones (fundaciones, ONG, muni
 - MySQL (datos principales)
 - MongoDB Atlas (formularios de cada emergencia y auditoría)
 
-## Cómo ejecutarlo
+## Cómo ejecutarlo (rápido, para revisar)
 
-1. Instalar Node.js y MySQL Server 8.
+Las bases de datos están en la nube y la configuración viene en `configuracion.env`, así que no hay que crear ni tocar el `.env`. Solo se necesita Node.js 20.19 o más nuevo (recomendado: la versión LTS).
+
+```
+git clone <url-del-repositorio>
+cd voluntarios-en-accion-
+npm install
+npm start
+```
+
+Abrir http://localhost:3000 (cuentas en "Cuentas iniciales", contraseña `12345678`).
+
+## Cómo ejecutarlo con bases locales
+
+1. Instalar Node.js (20.19 o más nuevo) y MySQL Server 8.
 2. En MySQL Workbench ejecutar `database/MySQL.sql` (crea la base, las tablas, las listas fijas y los usuarios iniciales, sin emergencias).
 3. (Opcional) Crear el usuario `va_app` con las líneas comentadas al final de `MySQL.sql`.
 4. Copiar `.env.example` como `.env` y completar las contraseñas de MySQL, MongoDB y el correo (ver abajo).
@@ -45,6 +58,12 @@ Si se dejan vacías, los correos solo se muestran en la terminal.
 - Las páginas privadas se revisan en el servidor antes de mostrarse.
 - Cabeceras de seguridad (helmet con CSP) y los errores no muestran detalles internos.
 - En la nube usar `NODE_ENV=production` para que la cookie de sesión solo viaje por HTTPS.
+- En cada petición se revisa que la cuenta siga activa: si el administrador rechaza una organización, su equipo pierde el acceso al tiro.
+- Cada usuario puede cambiar su contraseña (botón "Contraseña" arriba); al cambiarla se cierran sus otras sesiones.
+- Un Trabajador no ve el RUT, el contacto de emergencia ni la ficha médica de los voluntarios (solo el Jefe, los Administradores y el encargado).
+- Las horas de un turno solo cuentan dentro del horario de la tarea.
+- La base de datos siempre usa la hora de Chile, aunque esté en la nube (la nube viene en hora UTC).
+- Dependencias revisadas con `npm audit`: 0 vulnerabilidades conocidas.
 
 ## Cuentas iniciales
 
@@ -55,7 +74,34 @@ Contraseña de todas: `12345678`
 - Fundación Ayuda Maipo: contacto@ayudamaipo.cl (Jefa), coordinacion@ayudamaipo.cl (Administrador), terreno@ayudamaipo.cl (Trabajador)
 - Junta de Vecinos Villa Los Aromos: jjvv.losaromos@correo.cl (Jefa), admin.losaromos@correo.cl (Administrador), apoyo.losaromos@correo.cl (Trabajadora)
 
-No hay emergencias cargadas: el Jefe las crea y el Administrador las revisa y publica.
+`MySQL.sql` no trae emergencias: el Jefe las crea y el Administrador las revisa y publica.
+
+## Datos de prueba (opcional)
+
+`database/datos_prueba.sql` agrega más cuentas y emergencias para probar todo. Se ejecuta en Workbench **después** de `MySQL.sql` (se puede volver a ejecutar: borra y crea de nuevo los datos de prueba). Las fechas se calculan desde el día en que se ejecuta. Después, `npm run semilla` agrega las preguntas extra en MongoDB.
+
+- Voluntarios nuevos: javiera.contreras, sebastian.navarro, antonia.silva, benjamin.torres, catalina.herrera, joaquin.espinoza, isidora.fuentes, tomas.bravo (todos @correo.cl)
+- Fundación Manos Solidarias: contacto@ (Jefa), coordinacion@ (Administrador), voluntariado@ (Trabajadora) @manossolidarias.cl
+- ONG Alerta Cordillera: jefatura@ (Jefe), operaciones@ (Administradora), brigada@ (Trabajador) @alertacordillera.cl
+- Corporación Red de Apoyo Sur: direccion@ (Jefa), gestion@ (Administrador) @redapoyosur.cl — solo emergencias ya terminadas
+- vecinosunidos.loprado@correo.cl: organización **pendiente** (para que el administrador la apruebe)
+- ayudaanimal.quilicura@correo.cl: organización **rechazada**
+
+| Emergencia | Organización | Estado |
+|---|---|---|
+| Incendio forestal en San José de Maipo (crítica) | Ayuda Maipo | Activa: aceptados, pendientes y un turno que empieza en 1 hora (Diego puede marcar llegada) |
+| Aluvión en El Manzano | Ayuda Maipo | Terminada, con horas registradas |
+| Limpieza de canales en Pirque | Ayuda Maipo | En revisión (la aprueba coordinacion@ayudamaipo.cl) |
+| Centro de acopio por temporal de lluvia | Villa Los Aromos | Activa |
+| Operativo de invierno | Villa Los Aromos | Terminada |
+| Incendio urbano en Barrio Yungay | Manos Solidarias | Activa |
+| Ola de calor: hidratación en la calle | Manos Solidarias | Terminada |
+| Búsqueda de excursionistas en Quebrada de Macul (crítica) | Alerta Cordillera | Activa |
+| Simulacro de evacuación por incendio | Alerta Cordillera | En revisión (la aprueba operaciones@alertacordillera.cl) |
+| Campaña de invierno 2026 | Alerta Cordillera | Borrador devuelto con comentario |
+| Inundación en San Bernardo / Temporal de viento | Red de Apoyo Sur | Terminadas |
+
+Casos especiales: Matías Rojas tiene 2 de 3 advertencias en Ayuda Maipo y Sebastián Navarro está bloqueado en Red de Apoyo Sur por 3 atrasos.
 
 ## Carpetas
 

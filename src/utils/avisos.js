@@ -2,7 +2,7 @@
 //  - avisarEmergenciaCritica: a todos los voluntarios cuando se publica una emergencia CRÍTICA
 //  - recordarBorradores: a la organización cuando tiene emergencias guardadas como borrador
 const { pool } = require('../db/mysql');
-const { enviarCorreo, escapar } = require('./correo');
+const { enviarCorreo, escapar, fechaLegible } = require('./correo');
 const { registrarEvento } = require('./auditoria');
 
 // Dirección de la página para los botones de los correos
@@ -32,7 +32,7 @@ async function avisarEmergenciaCritica(idEmergencia) {
     titulo: 'Nueva emergencia crítica',
     parrafos: [
       `<strong>${escapar(emergencia.organizacion)}</strong> publicó una emergencia crítica que requiere voluntarios con urgencia.`,
-      `<strong>${escapar(emergencia.titulo)}</strong><br>Comuna: ${escapar(emergencia.comuna)}<br>Punto de encuentro: ${escapar(emergencia.punto_encuentro)}<br>Inicio: ${escapar(emergencia.fecha_inicio)}<br>Cupos: ${Number(emergencia.cupos)}`,
+      `<strong>${escapar(emergencia.titulo)}</strong><br>Comuna: ${escapar(emergencia.comuna)}<br>Punto de encuentro: ${escapar(emergencia.punto_encuentro)}<br>Inicio: ${escapar(fechaLegible(emergencia.fecha_inicio))}<br>Cupos: ${Number(emergencia.cupos)}`,
       'Revisa las tareas y postula si puedes ayudar.'
     ],
     boton: { texto: 'Ver la emergencia', url: `${URL_PAGINA()}/DetalleEmergencia.html?id=${idEmergencia}` }

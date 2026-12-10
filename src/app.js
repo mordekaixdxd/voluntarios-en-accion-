@@ -1,5 +1,6 @@
 // Punto de entrada del servidor: node src/app.js
-require('dotenv').config();
+const { usaEnvPropio } = require('./utils/cargarConfig');
+console.log('Configuración: ' + (usaEnvPropio ? '.env (bases locales)' : 'configuracion.env (bases en la nube)'));
 
 const path = require('path');
 const express = require('express');
@@ -26,7 +27,7 @@ const { revisarCorreo } = require('./utils/correo');
 const { limitarPeticiones, revisarOrigen, limpiarEntrada, manejarErrores } = require('./middlewares/seguridad');
 
 if (!process.env.SESION_SECRETO) {
-  console.error('Falta SESION_SECRETO en el archivo .env (revisa el paso 4 del README).');
+  console.error('Falta SESION_SECRETO en .env o en configuracion.env (revisa el README).');
   process.exit(1);
 }
 
@@ -59,6 +60,7 @@ app.use(helmet({
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', revisarOrigen, limpiarEntrada);
 app.use('/api/login', limitarPeticiones({ maximo: 20, minutos: 5, mensaje: 'Demasiados intentos de inicio de sesión. Espera 5 minutos.' }));
+app.use('/api/cuenta', limitarPeticiones({ maximo: 10, minutos: 15, mensaje: 'Demasiados intentos de cambio de contraseña. Espera unos minutos.' }));
 app.use('/api/registro', limitarPeticiones({ maximo: 10, minutos: 15, mensaje: 'Demasiados registros desde este equipo. Espera unos minutos.' }));
 
 app.use(session({
@@ -143,7 +145,7 @@ app.listen(PUERTO, async () => {
   revisarCorreo().then((estado) => {
     if (!estado.configurado) console.log('Correo: sin configurar (los correos se mostrarán aquí en la terminal)');
     else if (estado.ok) console.log(`Correo: listo, se envía desde ${process.env.CORREO_USUARIO}`);
-    else console.log('Correo: NO funciona. Revisa CORREO_USUARIO y la contraseña de aplicación en el .env →', estado.error);
+    else console.log('Correo: NO funciona. Revisa CORREO_USUARIO y la contraseña de aplicación →', estado.error);
   });
   programarRecordatorios();
   try {

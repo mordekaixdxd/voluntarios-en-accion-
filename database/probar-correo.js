@@ -1,6 +1,6 @@
 // Envía un correo de prueba para revisar que el Gmail del .env funcione. Se corre con: npm run probar-correo
 // Opcional: npm run probar-correo -- otro@correo.cl  (si no, se envía al mismo CORREO_USUARIO)
-require('dotenv').config();
+require('../src/utils/cargarConfig');
 const { enviarCorreo, revisarCorreo } = require('../src/utils/correo');
 
 // Revisa la conexión con Gmail y manda el correo de prueba

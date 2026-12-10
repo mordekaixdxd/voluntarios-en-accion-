@@ -3,16 +3,34 @@ const { MongoClient } = require('mongodb');
 
 let cliente = null;
 let base = null;
+let conectando = null;   // conexión en curso (para no abrir varias a la vez)
+let ultimoFallo = 0;     // cuándo falló la última vez
+const ESPERA_REINTENTO = 30 * 1000; // si Atlas no respondió, se reintenta a los 30 segundos
 
 // Conecta con MongoDB (una sola vez)
 async function conectarMongo() {
-  if (!base) {
-    if (!process.env.MONGO_URI) throw new Error('Falta MONGO_URI en el archivo .env');
-    cliente = new MongoClient(process.env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
-    await cliente.connect();
-    base = cliente.db(process.env.MONGO_BASE);
+  if (base) return base;
+  if (!process.env.MONGO_URI) throw new Error('Falta MONGO_URI en la configuración');
+  // Si falló hace poco, responde altiro en vez de hacer esperar a la página
+  if (Date.now() - ultimoFallo < ESPERA_REINTENTO) throw new Error('MongoDB no responde (se reintentará en unos segundos)');
+  if (!conectando) {
+    conectando = (async () => {
+      const nuevo = new MongoClient(process.env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+      try {
+        await nuevo.connect();
+        cliente = nuevo;
+        base = nuevo.db(process.env.MONGO_BASE);
+        return base;
+      } catch (error) {
+        ultimoFallo = Date.now();
+        await nuevo.close().catch(() => {});
+        throw error;
+      } finally {
+        conectando = null;
+      }
+    })();
   }
-  return base;
+  return conectando;
 }
 
 // Colecciones del diseño (sección 9 del informe):

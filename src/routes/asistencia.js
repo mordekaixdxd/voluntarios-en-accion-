@@ -22,12 +22,20 @@ const MINUTOS_TOLERANCIA = 15;
 // Con esta cantidad de advertencias el voluntario queda fuera de la organización
 const MAX_ADVERTENCIAS = 3;
 
-// La salida nunca puede quedar igual a la entrada (la tabla lo exige), por eso mínimo 1 minuto
-const SQL_SALIDA = `UPDATE asistencia
-                       SET hora_salida = GREATEST(NOW(), DATE_ADD(hora_ingreso, INTERVAL 1 MINUTE)),
-                           horas = ROUND(TIMESTAMPDIFF(MINUTE, hora_ingreso, GREATEST(NOW(), DATE_ADD(hora_ingreso, INTERVAL 1 MINUTE))) / 60, 2),
-                           observaciones = COALESCE(?, observaciones)
-                     WHERE id_asistencia = ? AND hora_salida IS NULL`;
+// Marca la salida. Las horas solo cuentan dentro del horario de la tarea
+// (llegar 2 horas antes o marcar la salida días después no suma horas de más).
+// La salida nunca puede quedar igual a la entrada (la tabla lo exige), por eso mínimo 1 minuto.
+const SQL_SALIDA = `UPDATE asistencia a
+                      JOIN postulacion p ON p.id_postulacion = a.id_postulacion
+                      JOIN tarea t       ON t.id_tarea = p.id_tarea
+                       SET a.hora_salida = GREATEST(NOW(), DATE_ADD(a.hora_ingreso, INTERVAL 1 MINUTE)),
+                           a.horas = ROUND(GREATEST(TIMESTAMPDIFF(MINUTE, GREATEST(a.hora_ingreso, t.horario_inicio),
+                                                                  LEAST(NOW(), t.horario_termino)), 0) / 60, 2),
+                           a.observaciones = COALESCE(?, a.observaciones)
+                     WHERE a.id_asistencia = ? AND a.hora_salida IS NULL`;
+
+// Postulaciones que se están procesando ahora (evita doble clic: dos llegadas o dos advertencias)
+const enProceso = new Set();
 
 // Busca la postulación con todo lo necesario para marcar llegada o salida
 async function buscarPostulacion(condicion, valores) {
@@ -119,6 +127,8 @@ router.post(
   param('id').isInt({ min: 1 }).toInt(),
   async (req, res) => {
     if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'Postulación inválida' });
+    if (enProceso.has(req.params.id)) return res.status(409).json({ error: 'Ya estamos registrando tu llegada' });
+    enProceso.add(req.params.id);
     try {
       const p = await buscarPostulacion('p.id_postulacion = ? AND p.id_voluntario = ?', [req.params.id, req.session.usuario.id_voluntario]);
       if (!p) return res.status(404).json({ error: 'Postulación no encontrada' });
@@ -160,6 +170,8 @@ router.post(
       if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Ya marcaste tu llegada a esta tarea' });
       console.error('Error en POST /api/voluntario/postulaciones/:id/llegada:', error);
       res.status(500).json({ error: 'No se pudo registrar la llegada' });
+    } finally {
+      enProceso.delete(req.params.id);
     }
   }
 );
