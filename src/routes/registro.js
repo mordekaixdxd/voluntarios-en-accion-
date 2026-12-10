@@ -6,7 +6,7 @@ const bcrypt = require('bcrypt');
 const { body, validationResult } = require('express-validator');
 const { pool } = require('../db/mysql');
 const { registrarEvento } = require('../utils/auditoria');
-const { normalizarRut, rutValido } = require('../utils/rut');
+const { nombrePersona, rutChileno, telefonoChileno, correo, contrasena, textoObligatorio } = require('../utils/validaciones');
 const { notificar } = require('../utils/notificaciones');
 
 const router = express.Router();
@@ -15,17 +15,11 @@ const TIPOS_ORGANIZACION = ['ONG', 'Fundación', 'Corporación', 'Asociación', 
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 const LIMITACIONES = ['humo', 'altura', 'esfuerzo_fisico', 'de_pie_prolongado'];
 
-// Teléfono: se quitan espacios y guiones; queda +56912345678
-const telefono = (campo) => body(campo).customSanitizer((v) => String(v || '').replace(/[^0-9+]/g, '')).matches(/^\+?[0-9]{8,12}$/);
-// Revisa un campo de texto obligatorio
-const texto = (campo, max) => body(campo).trim().notEmpty().isLength({ max });
-// Revisa un RUT
-const rut = (campo) => body(campo).customSanitizer(normalizarRut).custom(rutValido);
-const cuenta = [
-  body('correo').trim().toLowerCase().isEmail().isLength({ max: 200 }),
-  // bcrypt solo usa los primeros 72 bytes, por eso el máximo
-  body('contrasena').isString().isLength({ min: 8, max: 72 })
-];
+// Reglas cortas (las reglas completas están en src/utils/validaciones.js)
+const telefono = telefonoChileno;
+const texto = (campo, max) => textoObligatorio(campo, 2, max);
+const rut = rutChileno;
+const cuenta = [correo('correo'), contrasena('contrasena')];
 
 // Devuelve el primer error en un mensaje entendible
 function revisar(req, res, mensajes) {
@@ -58,14 +52,14 @@ router.post(
   body('id_comuna').isInt({ min: 1 }).toInt(),
   texto('direccion', 200),
   telefono('telefono'),
-  texto('jefe_nombres', 100),
-  texto('jefe_apellido_paterno', 100),
-  body('jefe_apellido_materno').trim().isLength({ max: 100 }),
+  nombrePersona('jefe_nombres'),
+  nombrePersona('jefe_apellido_paterno'),
+  nombrePersona('jefe_apellido_materno', { opcional: true }),
   rut('jefe_rut'),
   async (req, res) => {
     const datosCorrectos = revisar(req, res, {
       correo: 'El correo no es válido',
-      contrasena: 'La contraseña debe tener entre 8 y 72 caracteres',
+      contrasena: 'La contraseña debe tener entre 8 y 72 caracteres, con letras y números',
       nombre: 'Falta el nombre de la organización',
       razon_social: 'Falta la razón social',
       tipo: 'Elige el tipo de organización',
@@ -74,9 +68,10 @@ router.post(
       descripcion: 'La descripción es muy larga',
       id_comuna: 'Elige la comuna',
       direccion: 'Falta la dirección',
-      telefono: 'El teléfono no es válido',
-      jefe_nombres: 'Falta el nombre del representante',
-      jefe_apellido_paterno: 'Escribe nombre y apellidos del representante',
+      telefono: 'El celular debe tener +56 y 9 números, sin letras (ej: +56912345678)',
+      jefe_nombres: 'El nombre del Jefe solo puede tener letras',
+      jefe_apellido_paterno: 'Escribe nombre y apellidos del Jefe, solo con letras',
+      jefe_apellido_materno: 'El apellido materno del Jefe solo puede tener letras',
       jefe_rut: 'El RUT del representante no es válido'
     });
     if (!datosCorrectos) return;
@@ -130,15 +125,15 @@ router.post(
 router.post(
   '/registro/voluntario',
   ...cuenta,
-  texto('nombres', 100),
-  texto('apellido_paterno', 100),
-  body('apellido_materno').trim().isLength({ max: 100 }),
+  nombrePersona('nombres'),
+  nombrePersona('apellido_paterno'),
+  nombrePersona('apellido_materno', { opcional: true }),
   rut('rut'),
   body('fecha_nacimiento').isISO8601({ strict: true }).custom((valor) => {
     const nacimiento = new Date(valor);
     const hace18 = new Date();
     hace18.setFullYear(hace18.getFullYear() - 18);
-    return nacimiento <= hace18 && nacimiento.getFullYear() > 1900;
+    return nacimiento <= hace18 && nacimiento.getFullYear() > new Date().getFullYear() - 100; // entre 18 y 100 años
   }),
   telefono('telefono'),
   body('id_comuna').isInt({ min: 1 }).toInt(),
@@ -150,21 +145,25 @@ router.post(
   body('alergias').optional({ values: 'falsy' }).trim().isLength({ max: 255 }),
   body('limitaciones').optional().isArray(),
   body('limitaciones.*').isIn(LIMITACIONES),
-  texto('contacto_emergencia', 100),
+  body('contacto_emergencia').isString().trim().isLength({ min: 2, max: 100 }).bail()
+    .matches(/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ()-]+$/),
   telefono('telefono_emergencia'),
   async (req, res) => {
     const datosCorrectos = revisar(req, res, {
       correo: 'El correo no es válido',
-      contrasena: 'La contraseña debe tener entre 8 y 72 caracteres',
-      nombres: 'Falta tu nombre',
-      apellido_paterno: 'Escribe tu nombre y tus apellidos',
+      contrasena: 'La contraseña debe tener entre 8 y 72 caracteres, con letras y números',
+      nombres: 'Tu nombre solo puede tener letras',
+      apellido_paterno: 'Escribe tu nombre y tus apellidos, solo con letras',
+      apellido_materno: 'El apellido materno solo puede tener letras',
       rut: 'El RUT no es válido',
-      fecha_nacimiento: 'Debes ser mayor de 18 años',
-      telefono: 'El teléfono no es válido',
+      fecha_nacimiento: 'Debes tener entre 18 y 100 años',
+      telefono: 'El celular debe tener +56 y 9 números, sin letras (ej: +56912345678)',
       id_comuna: 'Elige tu comuna',
       dias_disponibles: 'Elige al menos un día disponible',
-      contacto_emergencia: 'Falta el contacto de emergencia',
-      telefono_emergencia: 'El teléfono de emergencia no es válido'
+      contacto_emergencia: 'El nombre del contacto de emergencia solo puede tener letras',
+      telefono_emergencia: 'El celular del contacto debe tener +56 y 9 números, sin letras',
+      habilidades: 'Revisa las habilidades elegidas',
+      alergias: 'Las alergias pueden tener máximo 255 caracteres'
     });
     if (!datosCorrectos) return;
     const datos = req.body;

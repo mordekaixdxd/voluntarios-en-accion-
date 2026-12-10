@@ -10,7 +10,8 @@ function obtenerTransporte() {
   if (!process.env.CORREO_USUARIO || !process.env.CORREO_CONTRASENA) return null;
   transporte = nodemailer.createTransport({
     service: 'gmail',
-    auth: { user: process.env.CORREO_USUARIO, pass: process.env.CORREO_CONTRASENA }
+    // La contraseña de aplicación de Google se muestra con espacios ("abcd efgh ..."): se quitan
+    auth: { user: process.env.CORREO_USUARIO.trim(), pass: process.env.CORREO_CONTRASENA.replace(/\s/g, '') }
   });
   return transporte;
 }
@@ -41,7 +42,7 @@ async function enviarCorreo({ para, asunto, titulo, parrafos, boton }) {
   const lista = (Array.isArray(para) ? para : [para]).filter(Boolean);
   if (!lista.length) return { enviados: 0 };
   const html = plantilla(titulo || asunto, parrafos || [], boton);
-  const textoPlano = [titulo || asunto, ...(parrafos || []).map((p) => p.replace(/<[^>]+>/g, '')), boton ? boton.url : '']
+  const textoPlano = [titulo || asunto, ...(parrafos || []).map((p) => p.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '').replace(/\n\s+/g, '\n')), boton ? boton.url : '']
     .filter(Boolean).join('\n\n');
 
   const correo = obtenerTransporte();
@@ -54,10 +55,11 @@ async function enviarCorreo({ para, asunto, titulo, parrafos, boton }) {
   for (let i = 0; i < lista.length; i += 50) {
     const grupo = lista.slice(i, i + 50);
     try {
+      // Un solo destinatario: va directo. Varios: en copia oculta para que nadie vea los correos de los demás
+      const destinatarios = grupo.length === 1 ? { to: grupo[0] } : { to: process.env.CORREO_USUARIO, bcc: grupo };
       await correo.sendMail({
         from: `"Voluntarios en Acción" <${process.env.CORREO_USUARIO}>`,
-        to: process.env.CORREO_USUARIO,
-        bcc: grupo,
+        ...destinatarios,
         subject: asunto,
         text: textoPlano,
         html
@@ -70,4 +72,16 @@ async function enviarCorreo({ para, asunto, titulo, parrafos, boton }) {
   return { enviados };
 }
 
-module.exports = { enviarCorreo, escapar };
+// Revisa al arrancar si el Gmail del .env funciona (usuario y contraseña de aplicación)
+async function revisarCorreo() {
+  const correo = obtenerTransporte();
+  if (!correo) return { configurado: false };
+  try {
+    await correo.verify();
+    return { configurado: true, ok: true };
+  } catch (error) {
+    return { configurado: true, ok: false, error: error.message };
+  }
+}
+
+module.exports = { enviarCorreo, escapar, revisarCorreo };

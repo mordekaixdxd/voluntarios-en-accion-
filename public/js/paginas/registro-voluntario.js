@@ -146,9 +146,14 @@ async function enviarRegistroVoluntario(evento) {
   const dias = diasElegidos();
 
   // Revisiones antes de enviar (el servidor vuelve a revisar todo)
-  if (contrasena.length < 8) return mostrarMensaje(formulario, 'La contraseña debe tener al menos 8 caracteres.', true);
+  if (!VA.validar.correo(leerCampo('correo'))) return mostrarMensaje(formulario, 'El correo no es válido.', true);
+  if (!VA.validar.contrasena(contrasena)) return mostrarMensaje(formulario, 'La contraseña debe tener entre 8 y 72 caracteres, con letras y números.', true);
   if (contrasena !== document.getElementById('confirmar-contrasena').value) return mostrarMensaje(formulario, 'Las contraseñas no coinciden.', true);
   if (!nombre) return mostrarMensaje(formulario, 'Escribe tu nombre y tus apellidos.', true);
+  if (!VA.validar.nombre(leerCampo('nombre-completo'))) return mostrarMensaje(formulario, 'Tu nombre solo puede tener letras.', true);
+  if (!VA.validar.celular(leerCampo('telefono'))) return mostrarMensaje(formulario, 'Tu celular debe tener +56 y 9 números (ej: +56912345678).', true);
+  if (!VA.validar.nombre(leerCampo('contacto-nombre'))) return mostrarMensaje(formulario, 'El nombre del contacto de emergencia solo puede tener letras.', true);
+  if (!VA.validar.celular(leerCampo('contacto-telefono'))) return mostrarMensaje(formulario, 'El celular del contacto debe tener +56 y 9 números.', true);
   if (!rutValido(leerCampo('rut'))) return mostrarMensaje(formulario, 'El RUT no es válido.', true);
   if (!esMayorDeEdad(leerCampo('fecha-nacimiento'))) return mostrarMensaje(formulario, 'Debes ser mayor de 18 años para registrarte.', true);
   if (!leerCampo('comuna')) return mostrarMensaje(formulario, 'Elige tu comuna.', true);

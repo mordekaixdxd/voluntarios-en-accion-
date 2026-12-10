@@ -104,7 +104,13 @@
     if (!datos.nombres || !datos.apellido_paterno || !datos.rut || !datos.telefono || !datos.correo) {
       return avisar('Completa los campos marcados con *.', true);
     }
-    if (datos.contrasena.length < 8) return avisar('La contraseña inicial debe tener al menos 8 caracteres.', true);
+    if (!VA.validar.nombre(datos.nombres) || !VA.validar.nombre(datos.apellido_paterno) ||
+        (datos.apellido_materno && !VA.validar.nombre(datos.apellido_materno))) {
+      return avisar('Los nombres y apellidos solo pueden tener letras.', true);
+    }
+    if (!VA.validar.celular(datos.telefono)) return avisar('El celular debe tener +56 y 9 números (ej: +56912345678).', true);
+    if (!VA.validar.correo(datos.correo)) return avisar('El correo no es válido.', true);
+    if (!VA.validar.contrasena(datos.contrasena)) return avisar('La contraseña inicial debe tener entre 8 y 72 caracteres, con letras y números.', true);
 
     boton.disabled = true;
     try {

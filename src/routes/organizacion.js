@@ -271,7 +271,13 @@ async function organizacionVerificada(idOrganizacion) {
 // "2026-12-10T08:00" (lo que entrega el navegador) → "2026-12-10 08:00:00" (lo que guarda MySQL)
 const aFechaMySQL = (valor) => String(valor).replace('T', ' ').slice(0, 16) + ':00';
 // Revisa que la fecha tenga el formato correcto
-const fechaValida = (valor) => /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(valor || ''));
+const fechaValida = (valor) => /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(valor || '')) && !isNaN(new Date(String(valor).replace(' ', 'T')));
+// Fecha y hora de ahora en el mismo formato, para comparar
+const ahoraMySQL = () => {
+  const d = new Date();
+  const dos = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())} ${dos(d.getHours())}:${dos(d.getMinutes())}:00`;
+};
 
 // Función para que el Jefe cree una emergencia (borrador o enviada a revisión)
 router.post(
@@ -285,7 +291,9 @@ router.post(
   body('punto_encuentro').trim().isLength({ min: 3, max: 200 }),
   body('descripcion').trim().isLength({ min: 10, max: 500 }),
   body('fecha_inicio').custom(fechaValida),
-  body('fecha_termino').custom(fechaValida).custom((valor, { req }) => aFechaMySQL(valor) > aFechaMySQL(req.body.fecha_inicio)),
+  body('fecha_termino').custom(fechaValida).bail()
+    .custom((valor, { req }) => aFechaMySQL(valor) > aFechaMySQL(req.body.fecha_inicio)).withMessage('termino_antes').bail()
+    .custom((valor) => aFechaMySQL(valor) > ahoraMySQL()).withMessage('termino_pasado'),
   body('id_encargado').isInt({ min: 1 }).toInt(),
   body('tareas').isArray({ max: 20 }),
   body('tareas.*.titulo').trim().isLength({ min: 3, max: 100 }),
@@ -296,9 +304,20 @@ router.post(
     const indice = Number(path.match(/\d+/)[0]);
     return aFechaMySQL(valor) > aFechaMySQL(req.body.tareas[indice].horario_inicio);
   }),
+  // Cada tarea tiene que estar dentro de las fechas de la emergencia
+  body('tareas.*.horario_inicio').custom((valor, { req }) =>
+    !fechaValida(req.body.fecha_inicio) || aFechaMySQL(valor) >= aFechaMySQL(req.body.fecha_inicio)).withMessage('tarea_fuera'),
+  body('tareas.*.horario_termino').custom((valor, { req }) =>
+    !fechaValida(req.body.fecha_termino) || aFechaMySQL(valor) <= aFechaMySQL(req.body.fecha_termino)).withMessage('tarea_fuera'),
   body('tareas.*.id_habilidad').isInt({ min: 1 }).toInt(),
   body('tareas.*.requisito_obligatorio').isBoolean().toBoolean(),
   body('tareas.*.instrucciones').trim().isLength({ min: 3, max: 500 }),
+  // Preguntas extra (opcionales): se guardan en MongoDB, colección "formularios"
+  body('preguntas').optional().isArray({ max: 10 }),
+  body('preguntas.*.texto').isString().trim().isLength({ min: 3, max: 150 }).withMessage('pregunta_texto'),
+  body('preguntas.*.tipo').isIn(['si_no', 'texto', 'opcion']),
+  body('preguntas.*.opciones').optional({ values: 'falsy' }).isString().isLength({ max: 200 }),
+  body('preguntas.*.obligatoria').optional().isBoolean().toBoolean(),
   async (req, res) => {
     const errores = validationResult(req);
     if (!errores.isEmpty()) {
@@ -311,10 +330,17 @@ router.post(
         descripcion: 'La descripción debe tener entre 10 y 500 caracteres',
         fecha_inicio: 'Revisa la fecha de inicio',
         fecha_termino: 'La fecha de término debe ser posterior al inicio',
-        id_encargado: 'Elige el encargado en terreno'
+        id_encargado: 'Elige el Administrador encargado'
       };
-      const campo = errores.array()[0].path;
-      const mensaje = MENSAJES[campo] || (campo.startsWith('tareas')
+      const primero = errores.array()[0];
+      const campo = primero.path;
+      const ESPECIALES = {
+        termino_pasado: 'La fecha de término ya pasó: elige una fecha futura',
+        termino_antes: 'La fecha de término debe ser posterior al inicio',
+        pregunta_texto: 'Cada pregunta extra debe tener entre 3 y 150 caracteres',
+        tarea_fuera: `La tarea ${Number((campo.match(/\d+/) || [0])[0]) + 1} debe estar dentro de las fechas de la emergencia`
+      };
+      const mensaje = ESPECIALES[primero.msg] || MENSAJES[campo] || (campo.startsWith('tareas')
         ? `Revisa la tarea ${Number((campo.match(/\d+/) || [0])[0]) + 1}: todos sus campos son obligatorios y el término debe ser después del inicio`
         : 'Revisa los datos del formulario');
       return res.status(400).json({ error: mensaje, campo });
@@ -363,6 +389,26 @@ router.post(
         );
       }
       await conexion.commit();
+
+      // Guarda el formulario de preguntas extra en MongoDB y lo une con la emergencia (id_formulario)
+      const preguntas = (datos.preguntas || []).map((pregunta, i) => {
+        const opciones = pregunta.tipo === 'opcion'
+          ? String(pregunta.opciones || '').split(',').map((o) => o.trim()).filter(Boolean).slice(0, 10)
+          : undefined;
+        return {
+          clave: 'pregunta_' + (i + 1),
+          texto: pregunta.texto,
+          tipo: pregunta.tipo === 'opcion' && opciones.length < 2 ? 'texto' : pregunta.tipo,
+          ...(opciones && opciones.length >= 2 ? { opciones } : {}),
+          obligatoria: !!pregunta.obligatoria
+        };
+      });
+      if (preguntas.length) {
+        await leerMongo(async () => {
+          const resultado = await (await formularios()).insertOne({ id_emergencia: emergencia.insertId, preguntas, fecha_creacion: new Date() });
+          await pool.query('UPDATE emergencia SET id_formulario = ? WHERE id_emergencia = ?', [resultado.insertedId.toString(), emergencia.insertId]);
+        }, null);
+      }
 
       await registrarEvento('emergencia_' + datos.estado, req.session.usuario,
         { id_emergencia: emergencia.insertId, gravedad: datos.gravedad }, req.ip);

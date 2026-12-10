@@ -8,7 +8,7 @@ const { pool } = require('../db/mysql');
 const { requiereSesion, requiereRol } = require('../middlewares/auth');
 const { registrarEvento } = require('../utils/auditoria');
 const { notificar } = require('../utils/notificaciones');
-const { normalizarRut, rutValido } = require('../utils/rut');
+const { nombrePersona, rutChileno, telefonoChileno, correo, contrasena } = require('../utils/validaciones');
 
 const router = express.Router();
 
@@ -26,13 +26,13 @@ function puedeAdministrarEquipo(req, res, next) {
 router.post(
   '/organizacion/equipo',
   requiereSesion, requiereRol('organizacion'), puedeAdministrarEquipo,
-  body('nombres').isString().trim().isLength({ min: 2, max: 100 }),
-  body('apellido_paterno').isString().trim().isLength({ min: 2, max: 100 }),
-  body('apellido_materno').optional({ values: 'falsy' }).isString().trim().isLength({ max: 100 }),
-  body('rut').customSanitizer(normalizarRut).custom(rutValido),
-  body('telefono').customSanitizer((v) => String(v || '').replace(/[^0-9+]/g, '')).matches(/^\+?[0-9]{8,12}$/),
-  body('correo').isString().trim().toLowerCase().isEmail().isLength({ max: 200 }),
-  body('contrasena').isString().isLength({ min: 8, max: 72 }),
+  nombrePersona('nombres'),
+  nombrePersona('apellido_paterno'),
+  nombrePersona('apellido_materno', { opcional: true }),
+  rutChileno('rut'),
+  telefonoChileno('telefono'),
+  correo('correo'),
+  contrasena('contrasena'),
   body('cargo').isIn(CARGOS_PERMITIDOS),
   body('habilidades').optional().isArray({ max: 19 }),
   body('habilidades.*').isInt({ min: 1 }).toInt(),
@@ -40,12 +40,13 @@ router.post(
     const errores = validationResult(req);
     if (!errores.isEmpty()) {
       const MENSAJES = {
-        nombres: 'Escribe el nombre',
-        apellido_paterno: 'Escribe el apellido paterno',
-        rut: 'El RUT no es válido',
-        telefono: 'El celular no es válido (ej: +56912345678)',
+        nombres: 'El nombre es obligatorio y solo puede tener letras',
+        apellido_paterno: 'El apellido paterno es obligatorio y solo puede tener letras',
+        apellido_materno: 'El apellido materno solo puede tener letras',
+        rut: 'El RUT no es válido (solo números y K, con dígito verificador correcto)',
+        telefono: 'El celular debe tener +56 y 9 números, sin letras (ej: +56912345678)',
         correo: 'El correo no es válido',
-        contrasena: 'La contraseña inicial debe tener al menos 8 caracteres',
+        contrasena: 'La contraseña inicial debe tener entre 8 y 72 caracteres, con letras y números',
         cargo: 'Elige el cargo: Administrador o Trabajador'
       };
       const campo = errores.array()[0].path;

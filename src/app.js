@@ -22,6 +22,7 @@ const rutasRevision = require('./routes/revision');
 const rutasEquipo = require('./routes/equipo');
 const rutasNotificaciones = require('./routes/notificaciones');
 const { programarRecordatorios } = require('./utils/avisos');
+const { revisarCorreo } = require('./utils/correo');
 const { limitarPeticiones, revisarOrigen, limpiarEntrada, manejarErrores } = require('./middlewares/seguridad');
 
 if (!process.env.SESION_SECRETO) {
@@ -139,7 +140,11 @@ const PUERTO = Number(process.env.PUERTO || 3000);
 
 app.listen(PUERTO, async () => {
   console.log(`Servidor listo en http://localhost:${PUERTO}`);
-  if (!process.env.CORREO_USUARIO) console.log('Correo: sin configurar (los correos se mostrarán aquí en la terminal)');
+  revisarCorreo().then((estado) => {
+    if (!estado.configurado) console.log('Correo: sin configurar (los correos se mostrarán aquí en la terminal)');
+    else if (estado.ok) console.log(`Correo: listo, se envía desde ${process.env.CORREO_USUARIO}`);
+    else console.log('Correo: NO funciona. Revisa CORREO_USUARIO y la contraseña de aplicación en el .env →', estado.error);
+  });
   programarRecordatorios();
   try {
     await probarMySQL();

@@ -162,8 +162,11 @@
       fecha_termino: document.getElementById('fechaTermino').value,
       descripcion: document.getElementById('descripcionEmergencia').value.trim(),
       id_encargado: Number(document.getElementById('selectEncargado').value),
-      tareas: leerTareas()
+      tareas: leerTareas(),
+      preguntas: leerPreguntas()
     };
+    const preguntaMala = datos.preguntas.find((q) => q.tipo === 'opcion' && q.opciones.split(',').filter((o) => o.trim()).length < 2);
+    if (preguntaMala) return mostrarMensaje(`La pregunta "${preguntaMala.texto}" necesita al menos 2 opciones separadas por coma.`, true);
 
     if (!datos.gravedad) return mostrarMensaje('Elige el nivel de gravedad.', true);
     if (!datos.id_encargado) return mostrarMensaje('Elige al encargado que revisará la emergencia.', true);
@@ -233,6 +236,42 @@
     etiqueta.addEventListener('click', () => marcarNivel(etiqueta.dataset.nivel));
   });
   document.getElementById('btn-agregar-tarea').addEventListener('click', agregarTarea);
+
+  // ---------- Preguntas extra (se guardan en MongoDB) ----------
+  const listaPreguntas = document.getElementById('lista-preguntas');
+  const CLASE_CAMPO = 'rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface px-space-sm py-2';
+
+  // Agrega una pregunta nueva al formulario
+  function agregarPregunta() {
+    if (listaPreguntas.children.length >= 10) return mostrarMensaje('Máximo 10 preguntas.', true);
+    const fila = document.createElement('div');
+    fila.className = 'pregunta-extra grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center bg-surface-container-lowest p-space-sm rounded-lg shadow-sm';
+    fila.innerHTML = `
+      <input class="p-texto md:col-span-5 ${CLASE_CAMPO}" maxlength="150" placeholder="Ej: ¿Tienes zapatos de seguridad?">
+      <select class="p-tipo md:col-span-2 ${CLASE_CAMPO}">
+        <option value="si_no">Sí / No</option><option value="texto">Texto libre</option><option value="opcion">Elegir opción</option>
+      </select>
+      <input class="p-opciones md:col-span-3 ${CLASE_CAMPO}" maxlength="200" placeholder="Opciones separadas por coma (S, M, L)" disabled>
+      <label class="md:col-span-1 flex items-center gap-1 text-sm"><input class="p-obligatoria" type="checkbox"> Oblig.</label>
+      <button class="p-quitar md:col-span-1 text-error hover:underline text-sm" type="button">Quitar</button>`;
+    fila.querySelector('.p-tipo').addEventListener('change', (ev) => {
+      fila.querySelector('.p-opciones').disabled = ev.target.value !== 'opcion';
+    });
+    fila.querySelector('.p-quitar').addEventListener('click', () => fila.remove());
+    listaPreguntas.appendChild(fila);
+  }
+
+  // Lee las preguntas escritas (las vacías se ignoran)
+  function leerPreguntas() {
+    return [...listaPreguntas.querySelectorAll('.pregunta-extra')].map((fila) => ({
+      texto: fila.querySelector('.p-texto').value.trim(),
+      tipo: fila.querySelector('.p-tipo').value,
+      opciones: fila.querySelector('.p-opciones').value.trim(),
+      obligatoria: fila.querySelector('.p-obligatoria').checked
+    })).filter((pregunta) => pregunta.texto);
+  }
+
+  document.getElementById('btn-agregar-pregunta').addEventListener('click', agregarPregunta);
   listaTareas.addEventListener('click', (evento) => {
     const quitar = evento.target.closest('.quitar-tarea');
     if (!quitar) return;

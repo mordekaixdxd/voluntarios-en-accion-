@@ -268,13 +268,28 @@
 </div>
 <div class="flex flex-col gap-space-md" id="lista-tareas"></div>
 </section>
+<section aria-labelledby="heading-sec-4" class="flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center">4</span>
+<div>
+<h2 class="font-headline-md text-headline-md text-primary" id="heading-sec-4">Preguntas para los voluntarios (opcional)</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Preguntas extra que el voluntario responde al postular. Se guardan en MongoDB.</p>
+</div>
+</div>
+<button class="inline-flex items-center justify-center gap-2 px-space-md py-2.5 rounded-lg bg-surface-container-high text-primary font-label-lg text-label-lg shadow-sm hover:opacity-90" id="btn-agregar-pregunta" type="button">
+<span class="material-symbols-outlined text-[20px]">help</span><span>Agregar pregunta</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm" id="lista-preguntas"></div>
+</section>
 
 <div class="bg-surface-container-low p-space-md rounded-xl flex flex-col sm:flex-row items-center justify-between gap-space-md">
 <div class="flex items-center gap-space-sm">
 <span class="material-symbols-outlined text-primary text-[32px]">shield_with_heart</span>
 <div class="flex flex-col">
 <span class="font-label-lg text-label-lg text-primary font-bold">Antes de publicar</span>
-<span class="font-body-md text-body-md text-on-surface-variant">Revisa los datos. Al publicar, la emergencia aparece de inmediato en Explorar emergencias y los voluntarios pueden postular.</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Revisa los datos. Al enviarla, el Administrador encargado la revisa. Cuando la aprueba, aparece en Explorar emergencias y los voluntarios pueden postular.</span>
 </div>
 </div>
 <div class="flex items-center gap-2">

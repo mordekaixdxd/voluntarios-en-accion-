@@ -13,7 +13,7 @@ function revisarPaso(numero) {
   switch (numero) {
     case 1:
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return { campo: 'correo', texto: 'El correo no es válido.' };
-      if (contrasena.length < 8) return { campo: 'contrasena', texto: 'La contraseña debe tener al menos 8 caracteres.' };
+      if (!VA.validar.contrasena(contrasena)) return { campo: 'contrasena', texto: 'La contraseña debe tener entre 8 y 72 caracteres, con letras y números.' };
       if (contrasena !== document.getElementById('confirmar-contrasena').value) return { campo: 'confirmar-contrasena', texto: 'Las contraseñas no coinciden.' };
       return null;
     case 2:
@@ -25,10 +25,11 @@ function revisarPaso(numero) {
     case 3:
       if (!leerCampo('comuna')) return { campo: 'comuna', texto: 'Elige la comuna de la sede.' };
       if (!leerCampo('direccion')) return { campo: 'direccion', texto: 'Falta la dirección.' };
-      if (leerCampo('telefono').replace(/[^0-9]/g, '').length < 8) return { campo: 'telefono', texto: 'El número de celular no es válido.' };
+      if (!VA.validar.celular(leerCampo('telefono'))) return { campo: 'telefono', texto: 'El celular debe tener +56 y 9 números (ej: +56912345678).' };
       return null;
     case 4:
-      if (!separarNombre(leerCampo('representante-nombre'))) return { campo: 'representante-nombre', texto: 'Escribe nombre y apellidos del representante.' };
+      if (!separarNombre(leerCampo('representante-nombre'))) return { campo: 'representante-nombre', texto: 'Escribe nombre y apellidos del Jefe.' };
+      if (!VA.validar.nombre(leerCampo('representante-nombre'))) return { campo: 'representante-nombre', texto: 'El nombre del Jefe solo puede tener letras.' };
       if (!rutValido(leerCampo('representante-rut'))) return { campo: 'representante-rut', texto: 'El RUT del representante no es válido.' };
       return null;
     default:

@@ -171,12 +171,30 @@
     campo.value = '+' + numeros;
   }
 
+  // Nombre mientras se escribe: solo letras (con tildes y ñ), espacios, apóstrofo y guion
+  function mascaraNombre(campo) {
+    const limpio = campo.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]/g, '').replace(/ {2,}/g, ' ');
+    if (limpio !== campo.value) campo.value = limpio;
+  }
+
+  // Revisiones que usan los formularios antes de enviar
+  const validar = {
+    nombre: (texto) => /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{2,100}$/.test(String(texto).trim()),
+    celular: (texto) => /^\+56[0-9]{9}$/.test(String(texto).trim()),
+    correo: (texto) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(texto).trim()),
+    contrasena: (texto) => texto.length >= 8 && texto.length <= 72 && /[A-Za-z]/.test(texto) && /[0-9]/.test(texto)
+  };
+
   // Aplica las máscaras a los campos marcados con data-mascara="rut" o data-mascara="celular"
   function activarMascaras(raiz = document) {
     raiz.querySelectorAll('[data-mascara="rut"]').forEach((campo) => {
       campo.setAttribute('inputmode', 'text');
       campo.setAttribute('maxlength', '12');
       campo.addEventListener('input', () => mascaraRut(campo));
+    });
+    raiz.querySelectorAll('[data-mascara="nombre"]').forEach((campo) => {
+      campo.setAttribute('maxlength', campo.getAttribute('maxlength') || '100');
+      campo.addEventListener('input', () => mascaraNombre(campo));
     });
     raiz.querySelectorAll('[data-mascara="celular"]').forEach((campo) => {
       campo.setAttribute('inputmode', 'numeric');
@@ -191,6 +209,6 @@
 
   window.VA = {
     api, enviar, esc, poner, rellenar, fecha, fechaCorta, hora, fechaHora, rango, hace, aFecha,
-    gravedad, estadoPostulacion, iconoHabilidad, porcentaje, mensaje, parametro, mascaraRut, mascaraCelular
+    gravedad, estadoPostulacion, iconoHabilidad, porcentaje, mensaje, parametro, mascaraRut, mascaraCelular, mascaraNombre, validar
   };
 })();

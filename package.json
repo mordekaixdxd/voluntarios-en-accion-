@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/app.js",
     "dev": "node --watch src/app.js",
-    "semilla": "node database/semilla.js"
+    "semilla": "node database/semilla.js",
+    "probar-correo": "node database/probar-correo.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

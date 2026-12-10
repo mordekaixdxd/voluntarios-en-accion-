@@ -36,7 +36,7 @@ function revisarOrigen(req, res, next) {
 }
 
 // Campos del cuerpo que sí pueden ser listas
-const CAMPOS_LISTA = ['tareas', 'dias_disponibles', 'habilidades', 'limitaciones'];
+const CAMPOS_LISTA = ['tareas', 'preguntas', 'dias_disponibles', 'habilidades', 'limitaciones'];
 // Campos que pueden ser un objeto simple (las respuestas del formulario de postulación)
 const CAMPOS_OBJETO = ['respuestas'];
 // Revisa si un valor es texto, número o verdadero/falso
@@ -59,7 +59,7 @@ function limpiarEntrada(req, res, next) {
     if (esSimple(valor)) continue;
     if (CAMPOS_OBJETO.includes(clave) && esObjetoSimple(valor)) continue;
     const listaValida = CAMPOS_LISTA.includes(clave) && Array.isArray(valor) &&
-      valor.every((item) => esSimple(item) || (clave === 'tareas' && esObjetoSimple(item)));
+      valor.every((item) => esSimple(item) || (['tareas', 'preguntas'].includes(clave) && esObjetoSimple(item)));
     if (!listaValida) return res.status(400).json({ error: 'Datos con formato inválido' });
   }
   next();
