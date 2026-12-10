@@ -15,7 +15,7 @@ Página web para conectar voluntarios con organizaciones (fundaciones, ONG, muni
 ## Cómo ejecutarlo
 
 1. Instalar Node.js y MySQL Server 8.
-2. En MySQL Workbench ejecutar `database/MySQL.sql` (crea la base, las tablas y datos de prueba).
+2. En MySQL Workbench ejecutar `database/MySQL.sql` (crea la base y las tablas vacías, solo con comunas, habilidades, cargos, tipos de emergencia y la cuenta del administrador). Si se quieren datos de ejemplo, ejecutar después `database/datos_prueba.sql`.
 3. (Opcional) Crear el usuario `va_app` con las líneas comentadas al final de `MySQL.sql`.
 4. Copiar `.env.example` como `.env` y completar las contraseñas de MySQL, MongoDB y el correo (ver abajo).
 5. En la terminal:
@@ -46,21 +46,17 @@ Si se dejan vacías, los correos solo se muestran en la terminal.
 - Cabeceras de seguridad (helmet con CSP) y los errores no muestran detalles internos.
 - En la nube usar `NODE_ENV=production` para que la cookie de sesión solo viaje por HTTPS.
 
-## Cuentas de prueba
+## Cuentas
 
-Contraseña de todas: `12345678`
+La base parte vacía, con una sola cuenta: el administrador de la página (`admin@voluntariosenaccion.cl`, contraseña inicial `12345678`), que verifica las organizaciones. Voluntarios y organizaciones se registran desde la página, y el Jefe de cada organización crea las cuentas de su equipo.
 
-- Voluntaria: camila.valenzuela@correo.cl
-- Jefa de organización: contacto@ayudamaipo.cl
-- Administrador de la organización: coordinacion@ayudamaipo.cl
-- Trabajador: terreno@ayudamaipo.cl
-- Administrador de la página: admin@voluntariosenaccion.cl
+Con `datos_prueba.sql` se agregan cuentas de ejemplo (contraseña `12345678`): camila.valenzuela@correo.cl (voluntaria), contacto@ayudamaipo.cl (Jefa), coordinacion@ayudamaipo.cl (Administrador) y terreno@ayudamaipo.cl (Trabajador).
 
 ## Carpetas
 
 - `public/` páginas de la web
 - `src/` servidor y rutas de la API
-- `database/` script de MySQL y semilla de MongoDB
+- `database/` script de MySQL, datos de prueba opcionales y semilla de MongoDB
 
 ## Cambios que hicimos al diseño
 
