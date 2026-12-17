@@ -1,4 +1,7 @@
 node_modules/
-.env
 *.log
-.env.local-viejo
+# configuración con contraseñas: nunca a GitHub
+.env
+.env.*
+!.env.example
+configuracion.env

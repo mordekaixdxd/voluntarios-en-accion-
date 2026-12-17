@@ -23,11 +23,12 @@ En la carpeta `docs/`:
 
 ## Cómo ejecutarlo (rápido, para revisar)
 
-Las bases de datos están en la nube y la configuración viene en `configuracion.env`, así que no hay que crear ni tocar el `.env`. Solo se necesita Node.js 20.19 o más nuevo (recomendado: la versión LTS).
+Las bases de datos están en la nube. Solo se necesita Node.js 20.19 o más nuevo (recomendado: la versión LTS) y el archivo `configuracion.env`, que el equipo entrega por un canal privado (no está en GitHub porque tiene contraseñas).
 
 ```
 git clone <url-del-repositorio>
 cd voluntarios-en-accion-
+(copiar aquí el archivo configuracion.env recibido)
 npm install
 npm start
 ```
@@ -73,6 +74,7 @@ Si se dejan vacías, los correos solo se muestran en la terminal.
 - Las horas de un turno solo cuentan dentro del horario de la tarea.
 - La base de datos siempre usa la hora de Chile, aunque esté en la nube (la nube viene en hora UTC).
 - Dependencias revisadas con `npm audit`: 0 vulnerabilidades conocidas.
+- Credenciales fuera del repositorio: `configuracion.env` y `.env` están en `.gitignore`; en GitHub solo están las plantillas (`configuracion.env.example`, `.env.example`). Las contraseñas que llegaron a estar versionadas se **rotaron** (TiDB, Atlas y clave de sesión), así que las que quedan en el historial de Git ya no sirven.
 
 ## Cuentas iniciales
 
